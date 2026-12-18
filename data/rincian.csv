@@ -1,0 +1,24 @@
+zona,rincian,jumlah,satuan,keterangan
+unit,Toya (serial 0129-0150),17,unit,"Terverifikasi dari 22 serial; belum: 0129, 0141, 0147-0149"
+unit,Nature (serial 0119-0128),10,unit,Lengkap 10/10; sampel bedah 0128-N (18 Des)
+unit,Fratech (serial 0001-0050),10,unit,0011-0050 masih dirakit; sampel bedah 17 Des
+unit,Kapasitas per unit,375,L/jam,Nameplate & BAST: 375 LPH (form tertulis lt/hari)
+tangki,Toren hitam 5100 L (Penguin TB 500),150,unit,"Stiker pabrik 5100 ltr, SNI; kode tag TNK-51-xx"
+tangki,Toren hitam 3100 L (Penguin),150,unit,Kode tag TNK 31-xx; inspektor Fadil & Rizki
+tangki,Toren stainless 1500 L (Penguin),150,unit,Dalam krat kayu; kode tag TNK.SS.xx
+tangki,Form verifikasi item 8,38,unit,Selisih +412 perlu klarifikasi BA-038
+lemari,Model A (5 saklar + laci),50,unit,LMR-01 s/d 21 dan LMR.51-54 dst.
+lemari,Model B (rangka INKALUM),10,unit,2 pintu kaca + 1 panel samping
+lemari,Rusak (LMR.97),1,unit,"Panel belakang jebol, status NC"
+lemari,Nomor tag dobel (LMR.53),1,nomor,Dipakai di dua lemari
+lemari,Form verifikasi item 11,38,unit,"Kabel daya belum bersteker, menunggu keputusan"
+mcg,Mesin cuci galon terlabel,85,unit,Dilabel 16 Des oleh Taher; satu model (abu-abu & biru beda warna)
+mcg,Foto dokumentasi,99,foto,Sampel tag + unit + deretan (F-ECO-20261216-323 s/d -421)
+mcg,Indikasi nomor dobel,2,nomor,MCG-58/058 dan MCG-10/010
+mcg,Form verifikasi item 12,38,unit,Uji motor & sikat belum dilakukan
+peti,Peti Nature (sparepart + media),20,peti,10 set untuk serial 0119-0128
+peti,Peti media filter Toya,22,peti,1 peti per unit Toya (0129-0150)
+peti,Isi tiap peti Toya: pasir silika,2,bag,Item 3 Sand filter
+peti,Isi tiap peti Toya: karbon aktif,6,bag,Item 4 Carbon filter
+peti,Isi tiap peti Toya: zeolit,3,bag,Media tambahan (perlu konfirmasi)
+peti,Isi tiap peti Toya: gravel,2,bag,Media penyangga

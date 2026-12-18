@@ -12,7 +12,7 @@ html,body{margin:0;background:#040b15}
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script>
 window.dash = (function () {
-  const files = {merek:'merek', item:'item', temuan:'temuan', harian:'harian', ringkasan_harian:'ringkasan_harian', rekonsiliasi:'rekonsiliasi', bagian_c:'bagian_c', rekomendasi:'rekomendasi'};
+  const files = {merek:'merek', item:'item', temuan:'temuan', harian:'harian', ringkasan_harian:'ringkasan_harian', rekonsiliasi:'rekonsiliasi', bagian_c:'bagian_c', rekomendasi:'rekomendasi', rincian:'rincian'};
   const store = {}, calcs = {}, draws = {};
   function data(id) {
     if (calcs[id]) {
@@ -193,6 +193,20 @@ window.dash = (function () {
 .eco2 .cta b{display:block;font-size:15px}.eco2 .cta span{font-size:11.5px;color:#bfefff}
 .eco2 .eco-panel{background:var(--panel);border-color:var(--line)}
 @media (max-width:900px){.eco2 .kpis{grid-template-columns:repeat(2,minmax(0,1fr))}.eco2 .kpis .k:last-child{grid-column:1/-1}.eco2 .row3{grid-template-columns:1fr}.eco2 .chips{grid-template-columns:repeat(2,minmax(0,1fr))}.eco2 .chips .cta{grid-column:1/-1}.eco2 .tabs{display:none}.eco2 .stage svg{width:760px;max-width:none}.eco2 .hint{display:block}.eco2 .stage{padding-top:28px}.eco2 .bars .r{grid-template-columns:120px minmax(0,1fr) 56px}}
+.eco2 .hitz{cursor:pointer;fill:rgba(56,189,248,0);stroke:none;transition:fill .2s}
+.eco2 .hitz:hover{fill:rgba(56,189,248,.06)}
+.eco2 .hitz:focus{outline:none}.eco2 .hitz:focus-visible{stroke:#38bdf8;stroke-width:2}
+.eco2 .hitz.sel{fill:rgba(251,191,36,.10);stroke:#fbbf24;stroke-width:2}
+.eco2 .lab{cursor:pointer}
+.eco2 .zt{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:10px}
+.eco2 .zt button{all:unset;cursor:pointer;font-size:12px;color:var(--mu);padding:6px 11px;border-radius:999px;border:1px solid var(--line)}
+.eco2 .zt button.on,.eco2 .zt button:hover,.eco2 .zt button:focus-visible{color:#0b1220;background:var(--zc,#38bdf8);border-color:var(--zc,#38bdf8)}
+.eco2 .zg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px}
+.eco2 .zc{border:1px solid var(--line);border-left:3px solid var(--zc,#38bdf8);border-radius:12px;padding:10px 12px;background:rgba(9,28,48,.55)}
+.eco2 .zc .a{font-size:12px;color:#cfe6fb}
+.eco2 .zc .b{font-size:24px;font-weight:700;color:#fff;font-variant-numeric:tabular-nums;margin:2px 0}
+.eco2 .zc .b small{font-size:12px;color:var(--mu);font-weight:500;margin-left:4px}
+.eco2 .zc .c{font-size:11.5px;color:var(--mu);line-height:1.4}
 @keyframes ecoDash{to{stroke-dashoffset:-40}}
 @keyframes ecoPulse{0%,100%{opacity:1}50%{opacity:.35}}
 @keyframes ecoBob{0%,100%{transform:translateY(0)}50%{transform:translateY(-3px)}}
@@ -223,10 +237,12 @@ window.dash = (function () {
   <section class="kpis" id="angka-utama" data-draw="kpis" data-source="ringkasan" aria-label="Angka utama"></section>
 
   <section class="stage" id="peta-gudang" data-embeddable>
-    <div class="cap">Peta aktivitas gudang · Jl. Karet 3 &amp; 4, Sepatan</div>
+    <div class="cap">Peta aktivitas gudang · ketuk zona untuk rincian</div>
     <div class="hint">geser ⟷</div>
     <div class="scroll"><svg data-draw="scene" data-source="ringkasan" viewBox="58 38 806 522" role="img" aria-label="Ilustrasi animasi gudang: unit SWRO, tangki, lemari, mesin cuci galon, peti media, forklift dan tim inspeksi"></svg></div>
   </section>
+
+  <section class="p" id="rincian-zona" aria-live="polite"><h3>Rincian zona <em>ketuk zona / label di peta</em></h3><div data-draw="zona" data-source="rincian"></div></section>
 
   <div class="row3">
     <section class="p" id="tren-harian" data-embeddable><h3>Tren harian <em>Foto per hari</em></h3><svg data-draw="trend" data-source="harian" viewBox="0 0 340 190" role="img" aria-label="Foto per hari dan unit SWRO kumulatif"></svg></section>
@@ -345,7 +361,31 @@ window.ECO = {
   NS: 'http://www.w3.org/2000/svg',
   el(tag, at, parent) { const e = document.createElementNS(this.NS, tag); for (const k in at) e.setAttribute(k, at[k]); if (parent) parent.appendChild(e); return e; },
   txt(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; },
-  wait(el, d, what) { el.replaceChildren(); el.textContent = d.status === 'error' ? `${what} gagal dimuat.` : '—'; }
+  wait(el, d, what) { el.replaceChildren(); el.textContent = d.status === 'error' ? `${what} gagal dimuat.` : '—'; },
+  zone: 'tangki',
+  ZONES: [['unit','Unit SWRO','#34d399'],['tangki','Tangki','#38bdf8'],['lemari','Lemari galon','#fb7185'],['mcg','Mesin cuci galon','#fbbf24'],['peti','Peti media','#f59e0b']],
+  markZone() { const h = this.zoneHits || {}; Object.keys(h).forEach((k) => h[k].classList.toggle('sel', k === this.zone)); },
+  pickZone(k) {
+    this.zone = k; this.markZone();
+    const el = document.querySelector('.eco [data-draw="zona"]'); if (el) this.renderZona(el);
+    const box = document.getElementById('rincian-zona');
+    if (box && box.getBoundingClientRect().top > window.innerHeight - 80) box.scrollIntoView({behavior:'smooth', block:'nearest'});
+  },
+  renderZona(el) {
+    const d = dash.data('rincian'), E = this;
+    el.replaceChildren();
+    const tabs = E.txt('div', 'zt');
+    E.ZONES.forEach(([k, name, c]) => { const b = E.txt('button', k === E.zone ? 'on' : '', name); b.style.setProperty('--zc', c); b.addEventListener('click', () => E.pickZone(k)); tabs.appendChild(b); });
+    el.appendChild(tabs);
+    if (d.status !== 'ok') { el.appendChild(E.txt('div', 'c', d.status === 'error' ? 'Rincian gagal dimuat.' : '—')); return; }
+    const c = (E.ZONES.find((z) => z[0] === E.zone) || [])[2] || '#38bdf8', grid = E.txt('div', 'zg');
+    d.data.forEach((r, i) => { if (r.zona !== E.zone) return;
+      const card = E.txt('div', 'zc'); card.style.setProperty('--zc', c);
+      card.setAttribute('data-source', 'rincian'); card.setAttribute('data-field', 'jumlah'); card.setAttribute('data-row', String(i));
+      const b = E.txt('div', 'b', E.fmt(r.jumlah)); b.appendChild(E.txt('small', '', r.satuan));
+      card.append(E.txt('div', 'a', r.rincian), b, E.txt('div', 'c', r.keterangan)); grid.appendChild(card); });
+    el.appendChild(grid);
+  }
 };
 document.querySelectorAll('.eco [data-go]').forEach((b) => b.addEventListener('click', () => {
   const t = document.getElementById(b.getAttribute('data-go'));
@@ -487,9 +527,18 @@ dash.draw('scene', {
     [['ellipse',{cx:0,cy:2,rx:22,ry:8,fill:'rgba(0,0,0,.35)'}],['polygon',{points:'-16,-4 6,-14 18,-8 -4,2',fill:'#f59e0b'}],['polygon',{points:'-16,-4 -4,2 -4,-10 -16,-16',fill:'#d97706'}],['polygon',{points:'-4,2 18,-8 18,-20 -4,-10',fill:'#b45309'}],['polygon',{points:'-16,-16 -4,-10 18,-20 6,-26',fill:'#fbbf24'}],['line',{x1:-10,y1:-16,x2:-10,y2:-34,stroke:'#1f2937','stroke-width':2}],['line',{x1:6,y1:-24,x2:6,y2:-40,stroke:'#1f2937','stroke-width':2}],['polygon',{points:'-12,-34 8,-42 8,-40 -12,-32',fill:'#1f2937'}],['line',{x1:18,y1:-14,x2:18,y2:-46,stroke:'#374151','stroke-width':3}],['polygon',{points:'20,-22 38,-30 38,-28 20,-20',fill:'#9ca3af'}],['polygon',{points:'21,-24 35,-30 35,-42 21,-36',fill:'#c08a4b'}],['polygon',{points:'21,-36 35,-42 29,-45 15,-39',fill:'#d6a466'}]].forEach(([t, a]) => el(t, a, fork));
     person(fork, -6, -6, '#a3e635', 0).setAttribute('transform', 'translate(-6,-8) scale(.8)');
     const walker = el('g', {}, mid); person(walker, 0, 0, '#60a5fa', 0);
+    const hits = el('g', {}, svg), hz = {};
+    const ZB = {unit:[.5,.6,9.8,6.3], tangki:[11.2,.6,21.5,6.3], lemari:[.5,8.7,7,14.4], mcg:[7.6,8.7,14.4,14.4], peti:[15,8.7,21.5,14.4]};
+    const ZN = {unit:'Unit SWRO', tangki:'Tangki', lemari:'Lemari galon', mcg:'Mesin cuci galon', peti:'Peti media'};
+    Object.keys(ZB).forEach((k) => { const [x0, y0, x1, y1] = ZB[k];
+      hz[k] = el('polygon', {points:pts([P(x0,y0), P(x1,y0), P(x1,y1), P(x0,y1)]), class:'hitz', tabindex:0, role:'button', 'aria-label':`Rincian ${ZN[k]}`}, hits);
+      hz[k].addEventListener('click', () => E.pickZone(k));
+      hz[k].addEventListener('keydown', (ev) => { if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); E.pickZone(k); } }); });
+    E.zoneHits = hz; E.markZone();
     const labels = el('g', {}, svg), lab = {};
     const label = (key, wx, wy, wz, title, sub, color) => {
       const [x, y] = P(wx, wy, wz), g = el('g', {class:'lab'}, labels), w = 132, h = 50, bx = x - w / 2, by = y - h - 18;
+      g.addEventListener('click', () => E.pickZone(key));
       el('line', {x1:x, y1:y, x2:x, y2:by + h, stroke:color, 'stroke-width':1.2, 'stroke-dasharray':'3 3'}, g);
       el('circle', {cx:x, cy:y, r:3.5, fill:color, class:'blink'}, g);
       el('rect', {x:bx, y:by, width:w, height:h, rx:9, fill:'rgba(8,24,44,.92)', stroke:color, 'stroke-width':1.2}, g);
@@ -607,6 +656,7 @@ dash.draw('cta', (el) => {
   body.append(E.txt('b', '', `Data per ${E.tgl(r.tanggal_terakhir)}`), E.txt('span', '', `${r.hari} hari kegiatan · ${E.fmt(r.foto)} foto · ${r.temuan_terbuka} temuan terbuka`));
   el.appendChild(body);
 });
+dash.draw('zona', (el) => window.ECO.renderZona(el));
 dash.draw('kum', (el) => {
   const d = dash.data('kumulatif');
   if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
