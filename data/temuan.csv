@@ -16,3 +16,16 @@ T-ECO-014,2026-12-17,Modul VFD tidak terlihat di panel,Mutu,Sedang,Terbuka
 T-ECO-015,2026-12-17,Pressure vessel bermerek RYNN (BAST: Poseidon),Mutu,Rendah,Terbuka
 T-ECO-016,2026-12-17,Housing filter 10 inci tidak tercantum di BAST,Mutu,Rendah,Terbuka
 T-ECO-017,2026-12-17,Dua manometer tanpa label,Mutu,Rendah,Terbuka
+T-ECO-018,2026-12-18,Jumlah mesin cuci galon 85 unit melebihi 38 di form,Administrasi,Sedang,Terbuka
+T-ECO-019,2026-12-18,"Kode tag MCG-xx tidak sesuai DSG-MCG-xx; indikasi nomor dobel (58/058, 10/010)",Administrasi,Sedang,Terbuka
+T-ECO-020,2026-12-18,"Pengisian tag mesin cuci galon tidak seragam (tanggal kosong/dicoret, format campur, tahun 2025)",Administrasi,Rendah,Terbuka
+T-ECO-021,2026-12-18,Bercak/cat terkelupas pada 2 unit mesin cuci galon,Mutu,Rendah,Terbuka
+T-ECO-022,2026-12-18,"Kabel daya lemari tanpa steker, ujung tembaga terbuka",K3,Sedang,Terbuka
+T-ECO-023,2026-12-18,"Peti media filter Toya tanpa tutup, bibir peti lapuk/berjamur, genangan air",Mutu,Sedang,Terbuka
+T-ECO-024,2026-12-18,Jumlah tangki 450 (3 ukuran x 150) melebihi 38 di form,Administrasi,Sedang,Terbuka
+T-ECO-025,2026-12-18,Format kode tag tangki tidak seragam; tanggal tag tidak sama dengan tanggal pemasangan,Administrasi,Rendah,Terbuka
+T-ECO-026,2026-12-18,Satu toren 5100 L rebah; penyimpanan semi-terbuka dekat talang,Mutu,Rendah,Terbuka
+T-ECO-027,2026-12-18,Motor HPP Nature 380 V 3 phase; kesesuaian dengan VFD perlu klarifikasi,Mutu,Sedang,Terbuka
+T-ECO-028,2026-12-18,UF & vessel Nature bermerek RYNN (BAST Model D: Hypro & Poseidon),Mutu,Rendah,Terbuka
+T-ECO-029,2026-12-18,Pompa booster EXPANDER & 3 housing 10 inci (Nature) tidak tercantum di BAST,Mutu,Rendah,Terbuka
+T-ECO-030,2026-12-18,Selang tekanan tinggi karet 2SN (BAST: hose SS316),Mutu,Rendah,Terbuka

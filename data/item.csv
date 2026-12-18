@@ -1,16 +1,16 @@
 no,item,target,terverifikasi,nc,status,catatan
 1,SWRO + ERD,38,37,0,Berlanjut,"37 unit bertag & cocok nameplate (Toya 17, Nature 10, Fratech 10); Fratech 0011-0050 masih dirakit"
-2,Pre-treatment UF,38,1,0,Sampel,Baru sampel bedah Fratech (RYNN HFPC-30)
-3,Sand filter,38,11,0,Sampel,"10 peti Nature + 1 sampel Fratech; isi peti belum dibuka"
-4,Carbon filter,38,11,0,Sampel,"10 peti Nature + 1 sampel Fratech; isi peti belum dibuka"
-5,Cartridge filter,38,1,0,Sampel,Sampel Fratech: 3 housing 20 inci Nanotec
-6,Spare part filter,38,10,0,Sampel,"10 peti sparepart Nature; isi belum dibuka"
-7,Pompa SS,38,1,0,Sampel,"Sampel Fratech: HPP + 5 pompa CNP"
-8,Tangki,38,0,0,Belum,Belum diperiksa
+2,Pre-treatment UF,38,2,0,Sampel,Sampel bedah Fratech & Nature 0128-N (keduanya UF RYNN UltraPure)
+3,Sand filter,38,33,0,Berlanjut,10 peti Nature + 22 peti media Toya + 1 sampel Fratech; isi karung belum dibuka
+4,Carbon filter,38,33,0,Berlanjut,"Label peti Toya: pasir silika 2, karbon aktif 6, zeolit 3, gravel 2 bag; isi belum dihitung"
+5,Cartridge filter,38,2,0,Sampel,Sampel Fratech (Nanotec 20 inci) & Nature (housing bening 5 & 10 mikron)
+6,Spare part filter,38,10,0,Sampel,"10 peti sparepart Nature; isi belum dibuka; karton HYDROPRO 20 inci terlihat, belum ditag"
+7,Pompa SS,38,2,0,Sampel,Sampel Fratech (HPP + 5 CNP) & Nature (HPP 4 kW + 4 CNP + dosing + booster); jumlah Nature dikonfirmasi 19 Des
+8,Tangki,38,450,0,Berlanjut,"Toren 5100 L 150, 3100 L 150, stainless 1500 L 150 (Penguin); form 38"
 9,Chemical cleaning,38,0,0,Belum,Belum diperiksa
 10,Chemical RO,38,0,0,Belum,Belum diperiksa
-11,Lemari isi galon + UV,38,60,1,Berlanjut,"60 lemari terdokumentasi 16 Des, belum dilanjutkan 17 Des; LMR.97 rusak (NC); UV belum diuji"
-12,Mesin cuci galon,38,0,0,Belum,Belum diperiksa
+11,Lemari isi galon + UV,38,60,1,Berlanjut,60 lemari terdokumentasi; LMR.97 rusak (NC); kabel daya belum bersteker (menunggu keputusan)
+12,Mesin cuci galon,38,85,0,Berlanjut,85 unit dilabel 16 Des (99 foto); uji motor & sikat belum dilakukan
 13,Galon 150/paket,38,0,0,Belum,Belum diperiksa
-14,Panel pompa,38,1,0,Sampel,Sampel Fratech: komponen CHINT
+14,Panel pompa,38,2,0,Sampel,"Sampel Fratech (CHINT, VFD tidak terlihat) & Nature (ada inverter/VFD)"
 15,Pipa & kabel,38,0,0,Belum,Belum diperiksa
