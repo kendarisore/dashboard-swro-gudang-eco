@@ -1,0 +1,18 @@
+id,tanggal,uraian,kategori,tingkat,status
+T-ECO-001,2026-12-16,"Satuan kapasitas di form tertulis lt/hari, nameplate & BAST 375 LPH",Administrasi,Sedang,Terbuka
+T-ECO-002,2026-12-16,"Lemari LMR.97 panel belakang jebol, tag tetap ACCEPTED",Mutu,Tinggi,Terbuka
+T-ECO-003,2026-12-16,Dua model lemari berbeda dalam satu item (A vs B),Mutu,Sedang,Terbuka
+T-ECO-004,2026-12-16,Jumlah lemari terfoto 60 melebihi 38 di form,Administrasi,Sedang,Terbuka
+T-ECO-005,2026-12-16,Nomor tag LMR.53 dipakai di dua lemari,Administrasi,Sedang,Terbuka
+T-ECO-006,2026-12-16,"Tag tidak lengkap: 7 tag tanpa inspektor, 3 belum paraf",Administrasi,Rendah,Terbuka
+T-ECO-007,2026-12-16,"Salah tulis tanggal tag (140-Y, LMR-08, LMR-46 s/d 49)",Administrasi,Rendah,Terbuka
+T-ECO-008,2026-12-16,Papan peti kayu bernoda jamur/lembap (5 peti),Mutu,Sedang,Terbuka
+T-ECO-009,2026-12-16,Isi peti sparepart & media filter belum diverifikasi,Mutu,Sedang,Terbuka
+T-ECO-010,2026-12-16,Unit Fratech masih dirakit dan belum bertag,Jadwal,Sedang,Terbuka
+T-ECO-011,2026-12-16,Unit Fratech di gudang tidak dibungkus pelindung,Mutu,Rendah,Terbuka
+T-ECO-012,2026-12-16,"K3 area perakitan: tanpa helm/sepatu, kabel melintang",K3,Sedang,Terbuka
+T-ECO-013,2026-12-17,Motor HPP 3 kW sedangkan identitas Model A 4 kW,Mutu,Sedang,Terbuka
+T-ECO-014,2026-12-17,Modul VFD tidak terlihat di panel,Mutu,Sedang,Terbuka
+T-ECO-015,2026-12-17,Pressure vessel bermerek RYNN (BAST: Poseidon),Mutu,Rendah,Terbuka
+T-ECO-016,2026-12-17,Housing filter 10 inci tidak tercantum di BAST,Mutu,Rendah,Terbuka
+T-ECO-017,2026-12-17,Dua manometer tanpa label,Mutu,Rendah,Terbuka

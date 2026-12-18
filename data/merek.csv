@@ -1,0 +1,4 @@
+merek,kode,rentang_serial,jumlah_serial,terverifikasi,catatan
+Toya,Y,0129-0150,22,17,"Belum: 0129, 0141, 0147, 0148, 0149"
+Nature,N,0119-0128,10,10,Lengkap
+Fratech,F,0001-0050,50,10,"0011-0050 masih dirakit, belum bertag"

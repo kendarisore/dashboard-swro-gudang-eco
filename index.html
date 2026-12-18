@@ -1,0 +1,511 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dashboard Verifikasi SWRO - Gudang ECO | KNMP</title>
+<style>
+:root{--font-anthropic-sans:system-ui,-apple-system,"Segoe UI",Roboto,Arial,sans-serif;--font-anthropic-serif:Georgia,serif}
+html,body{margin:0;background:#040b15}
+#dash-root{max-width:1280px;margin:0 auto;padding:10px}
+</style>
+<script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
+<script>
+window.dash = (function () {
+  const files = {merek:'merek', item:'item', temuan:'temuan', harian:'harian', ringkasan_harian:'ringkasan_harian', rekonsiliasi:'rekonsiliasi', bagian_c:'bagian_c'};
+  const store = {}, calcs = {}, draws = {};
+  function data(id) {
+    if (calcs[id]) {
+      const c = calcs[id];
+      if (c.val === undefined) {
+        const ins = c.inputs.map((i) => data(i));
+        if (ins.some((x) => x.status === 'error')) return {status: 'error', data: null};
+        if (ins.some((x) => x.status !== 'ok')) return {status: 'loading', data: null};
+        c.val = c.fn(...ins.map((x) => x.data));
+      }
+      return {status: 'ok', data: c.val};
+    }
+    return store[id] || {status: 'loading', data: []};
+  }
+  function run() {
+    Object.keys(draws).forEach((n) => {
+      const spec = draws[n];
+      document.querySelectorAll('[data-draw="' + n + '"]').forEach((el) => {
+        try {
+          if (typeof spec === 'function') spec(el);
+          else { if (el.__made === undefined) el.__made = spec.mount(el); if (spec.update) spec.update(el, el.__made); }
+        } catch (e) { console.error(n, e); }
+      });
+    });
+    document.querySelectorAll('.dash-skeleton').forEach((e) => e.classList.remove('dash-skeleton'));
+  }
+  window.addEventListener('DOMContentLoaded', () => {
+    Promise.all(Object.keys(files).map((id) => fetch('data/' + files[id] + '.csv?v=' + Date.now())
+      .then((r) => { if (!r.ok) throw new Error(r.status); return r.text(); })
+      .then((t) => { store[id] = {status: 'ok', data: d3.csvParse(t)}; })
+      .catch(() => { store[id] = {status: 'error', data: []}; }))).then(run);
+    let to; window.addEventListener('resize', () => { clearTimeout(to); to = setTimeout(run, 150); });
+  });
+  return {calc: (id, o) => { calcs[id] = o; }, draw: (n, s) => { draws[n] = s; }, data,
+    colors: ['#19d3ff', '#8f7bff', '#2ee59d', '#ffb547'], onData() {}, setLink() {}};
+})();
+</script>
+</head>
+<body>
+<div id="dash-root">
+<style>
+
+.eco{--bg:#040b15;--panel:rgba(9,28,48,.78);--line:rgba(25,211,255,.22);--acc:#19d3ff;--acc2:#0a84ff;--tx:#e6f6ff;--mu:#86a9c2;--ok:#2ee59d;--warn:#ffb547;--bad:#ff5c7a;--off:#3a5670;
+  background:radial-gradient(ellipse at 50% 0%,#0b2a4a 0%,#040b15 60%);color:var(--tx);font-family:var(--font-anthropic-sans);padding:16px;border-radius:14px;display:grid;grid-template-columns:76px minmax(0,1fr);gap:14px}
+.eco *{box-sizing:border-box}
+.eco-panel{background:var(--panel);border:1px solid var(--line);border-radius:14px;box-shadow:0 0 22px rgba(25,211,255,.08),inset 0 0 0 1px rgba(255,255,255,.02);padding:14px;position:relative;min-width:0}
+.eco-nav{display:flex;flex-direction:column;gap:8px;position:sticky;top:8px;align-self:start}
+.eco-nav button{all:unset;cursor:pointer;display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border-radius:12px;border:1px solid var(--line);background:var(--panel);color:var(--mu);font-size:10.5px;text-align:center}
+.eco-nav button:hover,.eco-nav button:focus-visible{color:var(--acc);border-color:var(--acc);box-shadow:0 0 14px rgba(25,211,255,.35)}
+.eco-nav svg{width:22px;height:22px;stroke:currentColor;fill:none;stroke-width:1.6}
+.eco-main{display:flex;flex-direction:column;gap:14px;min-width:0}
+.eco-top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap}
+.eco-brand{display:flex;gap:12px;align-items:center}
+.eco-brand svg{width:44px;height:44px;stroke:var(--acc);fill:none;stroke-width:1.5;filter:drop-shadow(0 0 6px rgba(25,211,255,.7))}
+.eco-brand h1{margin:0;font-size:20px;font-weight:600;color:var(--tx);letter-spacing:.01em}
+.eco-brand p{margin:2px 0 0;color:var(--acc);font-size:13px}
+.eco-clock{text-align:right}
+.eco-clock .d{font-size:12px;color:var(--mu)}
+.eco-clock .t{font-size:34px;font-weight:300;letter-spacing:.04em;color:var(--tx);text-shadow:0 0 12px rgba(25,211,255,.6);font-variant-numeric:tabular-nums}
+.eco-take{font-size:14px;line-height:1.55;color:var(--tx)}
+.eco-take b{color:var(--acc);font-weight:600}
+.eco-hero{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1.4fr) minmax(0,1fr);gap:14px;align-items:center}
+.eco-float{display:flex;flex-direction:column;gap:12px}
+.eco-mini .l{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.06em}
+.eco-mini .v{font-size:30px;font-weight:300;color:var(--tx);font-variant-numeric:tabular-nums;line-height:1.15}
+.eco-mini .s{font-size:12px;color:var(--mu)}
+.eco-ring{min-height:260px}
+.eco-ring svg{display:block;width:100%;max-width:360px;margin:0 auto}
+.eco-sec{font-size:13px;color:var(--acc);text-transform:uppercase;letter-spacing:.08em;margin:0 0 10px;display:flex;align-items:center;gap:8px}
+.eco-sec svg{width:16px;height:16px;stroke:var(--acc);fill:none;stroke-width:1.8}
+.eco-cards{display:grid;grid-template-columns:repeat(auto-fit,minmax(170px,1fr));gap:12px}
+.eco-mcard{border-radius:12px;border:1px solid var(--line);padding:12px;background:linear-gradient(160deg,rgba(25,211,255,.10),rgba(9,28,48,.6));min-height:120px}
+.eco-mcard .n{font-size:15px;font-weight:600}
+.eco-mcard .k{font-size:11px;color:var(--mu)}
+.eco-mcard .v{font-size:26px;font-weight:300;margin-top:6px;font-variant-numeric:tabular-nums}
+.eco-mcard .v small{font-size:13px;color:var(--mu)}
+.eco-bar{height:6px;border-radius:4px;background:rgba(255,255,255,.08);margin:8px 0 6px;overflow:hidden}
+.eco-bar i{display:block;height:100%;background:linear-gradient(90deg,var(--acc2),var(--acc));box-shadow:0 0 8px var(--acc)}
+.eco-mcard .c{font-size:11.5px;color:var(--mu);line-height:1.4}
+.eco-two{display:grid;grid-template-columns:repeat(auto-fit,minmax(300px,1fr));gap:14px}
+.eco-chart{position:relative;min-height:140px}
+.eco-chart svg{display:block;width:100%}
+.eco-chart text{font-size:12px;fill:var(--tx)}
+.eco-chart text.m{fill:var(--mu)}
+.eco-tip{position:absolute;pointer-events:none;background:#071a2d;border:1px solid var(--acc);box-shadow:0 0 14px rgba(25,211,255,.35);border-radius:8px;padding:6px 9px;font-size:12px;max-width:260px;white-space:pre-line;display:none;z-index:3;color:var(--tx)}
+.eco-legend{display:flex;gap:14px;flex-wrap:wrap;font-size:11.5px;color:var(--mu);margin-bottom:8px}
+.eco-legend i{display:inline-block;width:10px;height:10px;border-radius:2px;margin-right:5px;vertical-align:-1px}
+.eco-check{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:8px}
+.eco-check li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:13px;line-height:1.4}
+.eco-check .ic{width:20px;height:20px;border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:12px;font-weight:700;color:#04121f}
+.eco-check .sub{font-size:11.5px;color:var(--mu)}
+.eco-days{display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:12px}
+.eco-day{border-left:3px solid var(--acc);padding:4px 0 4px 12px}
+.eco-day h3{margin:0;font-size:14px;font-weight:600}
+.eco-day .dt{font-size:11.5px;color:var(--acc);margin:2px 0 6px}
+.eco-day p{margin:0;font-size:13px;line-height:1.55;color:#cfe6f5}
+.eco-overall{font-size:14px;line-height:1.6;margin:0 0 12px}
+.eco-overall b{color:var(--acc)}
+.eco-tw{overflow-x:auto}
+.eco-table{width:100%;border-collapse:collapse;font-size:12.5px}
+.eco-table th{text-align:left;color:var(--acc);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em;border-bottom:1px solid var(--line);padding:7px 8px;white-space:nowrap}
+.eco-table td{border-bottom:1px solid rgba(25,211,255,.10);padding:7px 8px;vertical-align:top;color:#d6ecf8}
+.eco-table td.num{text-align:right;font-variant-numeric:tabular-nums;color:var(--tx);font-weight:600}
+.eco-pill{display:inline-block;padding:1px 9px;border-radius:999px;font-size:11.5px;white-space:nowrap;border:1px solid currentColor}
+.eco-pill.t-Tinggi{color:var(--bad)}.eco-pill.t-Sedang{color:var(--warn)}.eco-pill.t-Rendah{color:var(--mu)}
+.eco-dock{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px}
+.eco-dock button{all:unset;cursor:pointer;text-align:center;padding:12px 6px;border-radius:12px;border:1px solid var(--line);background:var(--panel);font-size:12px;color:var(--tx)}
+.eco-dock button:hover,.eco-dock button:focus-visible{border-color:var(--acc);box-shadow:0 0 14px rgba(25,211,255,.35);color:var(--acc)}
+.eco-foot{font-size:11px;color:var(--mu);text-align:center}
+@media (max-width:760px){.eco{grid-template-columns:minmax(0,1fr)}.eco-nav{flex-direction:row;overflow-x:auto;position:static}.eco-nav button{min-width:72px}.eco-hero{grid-template-columns:minmax(0,1fr)}.eco-float{flex-direction:row;flex-wrap:wrap}.eco-float>*{flex:1 1 140px}}
+@media (prefers-reduced-motion:no-preference){.eco-spin{animation:ecoSpin 40s linear infinite;transform-origin:center;transform-box:fill-box}@keyframes ecoSpin{to{transform:rotate(360deg)}}}
+</style>
+
+<div class="eco">
+  <nav class="eco-nav" aria-label="Navigasi bagian">
+    <button data-go="ringkasan-atas"><svg viewBox="0 0 24 24"><path d="M3 11l9-7 9 7v9a1 1 0 0 1-1 1h-5v-6H9v6H4a1 1 0 0 1-1-1z"/></svg>Ringkasan</button>
+    <button data-go="unit-merek"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h10M7 14h10"/></svg>Unit SWRO</button>
+    <button data-go="progres-item"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Item form</button>
+    <button data-go="bagian-c"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Label &amp; Dokumen</button>
+    <button data-go="ringkasan-kegiatan"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16"/></svg>Kegiatan</button>
+    <button data-go="daftar-temuan"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Temuan</button>
+  </nav>
+
+  <div class="eco-main">
+    <header class="eco-panel eco-top" id="judul">
+      <div class="eco-brand">
+        <svg viewBox="0 0 48 48"><path d="M24 5c7 9 13 16 13 24a13 13 0 0 1-26 0c0-8 6-15 13-24z"/><path d="M17 30c2 4 6 6 10 5"/><circle cx="24" cy="29" r="3"/></svg>
+        <div>
+          <h1>Verifikasi SWRO · Gudang ECO</h1>
+          <p>Kampung Nelayan Merah Putih · Paket III (38 unit)</p>
+        </div>
+      </div>
+      <div class="eco-clock">
+        <div class="d">Data per <span data-draw="asof" data-source="harian" data-field="tanggal">—</span> · Sepatan, Tangerang</div>
+        <div class="t" data-draw="clock">—</div>
+      </div>
+    </header>
+
+    <section class="eco-panel" id="ringkasan-atas">
+      <p class="eco-take" style="margin:0 0 12px">Per tanggal data terakhir, <b data-draw="kpi" data-source="ringkasan" data-field="unit_swro" data-row="0">—</b> unit SWRO sudah ditag dan cocok dengan nameplate, <b data-draw="kpi" data-source="ringkasan" data-field="item_diperiksa" data-row="0">—</b> dari 15 item form mulai diperiksa, dan <b data-draw="kpi" data-source="ringkasan" data-field="temuan_terbuka" data-row="0">—</b> temuan masih terbuka.</p>
+      <div class="eco-hero">
+        <div class="eco-float">
+          <div class="eco-panel eco-mini" id="kpi-unit" data-embeddable><div class="l">Unit SWRO terverifikasi</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="unit_swro" data-row="0">—</div><div class="s">target Paket III: 38 unit</div></div>
+          <div class="eco-panel eco-mini" id="kpi-lemari" data-embeddable><div class="l">Lemari isi galon</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="lemari" data-row="0">—</div><div class="s">status berlanjut</div></div>
+        </div>
+        <div class="eco-ring" id="cakupan" data-embeddable data-draw="ring" data-source="ringkasan" role="img" aria-label="Cakupan pemeriksaan item form"></div>
+        <div class="eco-float">
+          <div class="eco-panel eco-mini" id="kpi-temuan" data-embeddable><div class="l">Temuan terbuka</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="temuan_terbuka" data-row="0">—</div><div class="s">tinggi <span data-draw="kpi" data-source="ringkasan" data-field="temuan_tinggi" data-row="0">—</span> · status NC <span data-draw="kpi" data-source="ringkasan" data-field="nc" data-row="0">—</span></div></div>
+          <div class="eco-panel eco-mini" id="kpi-foto" data-embeddable><div class="l">Foto bergeotag</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="foto" data-row="0">—</div><div class="s">dasar seluruh angka</div></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="eco-panel" id="unit-merek" data-embeddable>
+      <h2 class="eco-sec"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h10M7 14h10"/></svg>Unit SWRO per merek</h2>
+      <div class="eco-cards" data-draw="merek-cards" data-source="merek item"></div>
+    </section>
+
+    <div class="eco-two">
+      <section class="eco-panel" id="gauge-unit" data-embeddable>
+        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>Cakupan unit terhadap Paket III</h2>
+        <div class="eco-chart" data-draw="gauge" data-source="ringkasan" role="img" aria-label="Unit SWRO terverifikasi dibanding 38 unit Paket III"></div>
+      </section>
+      <section class="eco-panel" id="foto-harian" data-embeddable>
+        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Dokumentasi per hari</h2>
+        <div class="eco-chart" data-draw="foto-bars" data-source="harian kumulatif"></div>
+      </section>
+    </div>
+
+    <section class="eco-panel" id="progres-item" data-embeddable>
+      <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Progres 15 item form verifikasi</h2>
+      <div class="eco-legend"><span><i style="background:#2ee59d"></i>Berlanjut</span><span><i style="background:#ffb547"></i>Sampel / sebagian</span><span><i style="background:#3a5670"></i>Belum diperiksa</span><span><i style="background:#ff5c7a"></i>Ada NC</span></div>
+      <div class="eco-chart" data-draw="items" data-source="item"></div>
+    </section>
+
+    <div class="eco-two">
+      <section class="eco-panel" id="bagian-c" data-embeddable>
+        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Bagian C · Label &amp; dokumen teknis</h2>
+        <ul class="eco-check" data-draw="bagian-c" data-source="bagian_c"></ul>
+      </section>
+      <section class="eco-panel" id="temuan-kategori" data-embeddable>
+        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/></svg>Temuan terbuka per kategori</h2>
+        <div class="eco-chart" data-draw="kategori" data-source="temuan_kategori"></div>
+      </section>
+    </div>
+
+    <section class="eco-panel" id="ringkasan-kegiatan">
+      <h2 class="eco-sec"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M4 10h16"/></svg>Ringkasan laporan kegiatan</h2>
+      <p class="eco-overall" id="ringkasan-keseluruhan">Selama <b data-draw="kum" data-source="kumulatif" data-field="hari" data-row="0">—</b> hari kegiatan, tim mendokumentasikan <b data-draw="kum" data-source="kumulatif" data-field="foto" data-row="0">—</b> foto, memverifikasi <b data-draw="kum" data-source="kumulatif" data-field="unit_swro" data-row="0">—</b> unit SWRO, <b data-draw="kum" data-source="kumulatif" data-field="lemari" data-row="0">—</b> lemari pengisian galon dan <b data-draw="kum" data-source="kumulatif" data-field="peti" data-row="0">—</b> peti kelengkapan, serta mencatat <b data-draw="kum" data-source="kumulatif" data-field="temuan" data-row="0">—</b> temuan. Kegiatan yang belum tuntas ditandai berlanjut sesuai tanggal pada foto.</p>
+      <div class="eco-days" data-draw="hari" data-source="ringkasan_harian"></div>
+      <h3 class="eco-sec" style="margin-top:18px" id="rekonsiliasi">Angka kunci untuk rekonsiliasi</h3>
+      <div class="eco-tw">
+        <table class="eco-table" data-source="rekonsiliasi" data-row-key="indikator">
+          <thead><tr><th data-field="indikator">Indikator</th><th data-field="nilai">Jumlah</th><th data-field="acuan">Acuan</th><th data-field="bukti">Bukti (nomor foto)</th><th data-field="penjelasan">Penjelasan bila berbeda</th></tr></thead>
+          <tbody data-draw="rekon-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <section class="eco-panel" id="daftar-temuan" data-embeddable>
+      <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5"/></svg>Daftar temuan (punch list)</h2>
+      <div class="eco-tw">
+        <table class="eco-table" data-source="temuan" data-row-key="id">
+          <thead><tr><th data-field="id">No.</th><th data-field="tanggal">Tanggal</th><th data-field="uraian">Uraian</th><th data-field="kategori">Kategori</th><th data-field="tingkat">Tingkat</th><th data-field="status">Status</th></tr></thead>
+          <tbody data-draw="temuan-rows"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <nav class="eco-dock" aria-label="Pintasan">
+      <button data-go="ringkasan-atas">Ringkasan</button>
+      <button data-go="progres-item">Item form</button>
+      <button data-go="ringkasan-kegiatan">Per hari</button>
+      <button data-go="rekonsiliasi">Rekonsiliasi</button>
+      <button data-go="daftar-temuan">Punch list</button>
+    </nav>
+    <p class="eco-foot">Konsultan Pengawas KSO PT Biro Arsitek dan Insinyur Sangkuriang – CV Berkah Ramadhan Consultants · Tim Dokumentasi &amp; Administrasi</p>
+  </div>
+</div>
+
+<script>
+dash.calc('ringkasan', {
+  title: 'Ringkasan progres',
+  description: 'Angka utama dari rekap unit per merek, item form, temuan dan kegiatan harian.',
+  inputs: ['merek', 'item', 'temuan', 'harian'],
+  fn: (merek, item, temuan, harian) => {
+    const n = (v) => Number(v) || 0;
+    const lemari = item.find((r) => String(r.no) === '11');
+    return [{
+      unit_swro: d3.sum(merek, (r) => n(r.terverifikasi)),
+      jumlah_serial: d3.sum(merek, (r) => n(r.jumlah_serial)),
+      lemari: lemari ? n(lemari.terverifikasi) : 0,
+      item_diperiksa: item.filter((r) => r.status !== 'Belum').length,
+      item_belum: item.filter((r) => r.status === 'Belum').length,
+      cakupan: Math.round(100 * d3.mean(item, (r) => Math.min(n(r.terverifikasi) / (n(r.target) || 38), 1))),
+      nc: d3.sum(item, (r) => n(r.nc)),
+      temuan_terbuka: temuan.filter((r) => r.status === 'Terbuka').length,
+      temuan_tinggi: temuan.filter((r) => r.status === 'Terbuka' && r.tingkat === 'Tinggi').length,
+      foto: d3.sum(harian, (r) => n(r.foto))
+    }];
+  }
+});
+dash.calc('kumulatif', {
+  title: 'Ringkasan keseluruhan',
+  description: 'Jumlah seluruh hari kegiatan, foto, barang yang diperiksa dan temuan.',
+  inputs: ['harian', 'temuan'],
+  fn: (harian, temuan) => {
+    const n = (v) => Number(v) || 0;
+    return [{hari: harian.length, foto: d3.sum(harian, (r) => n(r.foto)), unit_swro: d3.sum(harian, (r) => n(r.unit_swro)),
+      lemari: d3.sum(harian, (r) => n(r.lemari)), peti: d3.sum(harian, (r) => n(r.peti)), temuan: temuan.length}];
+  }
+});
+dash.calc('temuan_kategori', {
+  title: 'Temuan terbuka per kategori',
+  description: 'Jumlah temuan berstatus Terbuka untuk tiap kategori.',
+  inputs: ['temuan'],
+  fn: (temuan) => ['Mutu', 'Administrasi', 'K3', 'Jadwal']
+    .map((kategori) => ({kategori, jumlah: temuan.filter((r) => r.kategori === kategori && r.status === 'Terbuka').length}))
+    .filter((r) => r.jumlah > 0)
+});
+window.ECO = {
+  target: 38,
+  col: {Berlanjut: '#2ee59d', Selesai: '#2ee59d', Sampel: '#ffb547', Belum: '#3a5670'},
+  fmt: (v) => d3.format(',')(v).replace(/,/g, '.'),
+  tgl: (s) => {
+    const b = ['Jan','Feb','Mar','Apr','Mei','Jun','Jul','Agu','Sep','Okt','Nov','Des'];
+    const p = String(s || '').split('-');
+    return p.length === 3 ? `${Number(p[2])} ${b[Number(p[1]) - 1]} ${p[0]}` : String(s || '');
+  },
+  tip(wrap) {
+    const t = document.createElement('div'); t.className = 'eco-tip'; wrap.appendChild(t);
+    return {
+      show(ev, text) {
+        t.textContent = text; t.style.display = 'block';
+        const b = wrap.getBoundingClientRect();
+        let left = ev.clientX - b.left + 12;
+        if (left + t.offsetWidth > b.width) left = Math.max(0, ev.clientX - b.left - t.offsetWidth - 12);
+        t.style.left = left + 'px'; t.style.top = (ev.clientY - b.top + 12) + 'px';
+      },
+      hide() { t.style.display = 'none'; }
+    };
+  },
+  wait(el, d, what) { el.replaceChildren(); el.textContent = d.status === 'error' ? `${what} gagal dimuat.` : '—'; },
+  bars(el, rows, opt) {
+    el.replaceChildren();
+    const W = Math.max(260, el.clientWidth || 600), rowH = 26, H = rows.length * rowH + 6;
+    const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', opt.aria);
+    const tip = window.ECO.tip(el);
+    const g = svg.selectAll('g').data(rows).join('g').attr('transform', (r, i) => `translate(0,${3 + i * rowH})`);
+    const lab = g.append('text').attr('y', rowH / 2).attr('dy', '0.35em').attr('text-anchor', 'end').text((r) => r.label);
+    let ml = 12; lab.each(function () { ml = Math.max(ml, this.getComputedTextLength() + 12); });
+    ml = Math.min(ml, W * 0.5); lab.attr('x', ml - 8);
+    const mr = 58, x = d3.scaleLinear().domain([0, opt.max]).range([ml, W - mr]);
+    g.append('rect').attr('x', x(0)).attr('y', 7).attr('height', rowH - 14).attr('rx', 4).attr('width', x(opt.max) - x(0)).style('fill', 'rgba(255,255,255,.06)');
+    g.append('rect').attr('x', x(0)).attr('y', 7).attr('height', rowH - 14).attr('rx', 4)
+      .attr('width', (r) => Math.max(r.value > 0 ? 3 : 0, x(Math.min(r.value, opt.max)) - x(0)))
+      .style('fill', (r) => r.color).style('filter', (r) => r.value > 0 ? `drop-shadow(0 0 4px ${r.color})` : null);
+    g.append('text').attr('class', 'm').attr('x', W - mr + 6).attr('y', rowH / 2).attr('dy', '0.35em').text((r) => r.end);
+    g.append('rect').attr('width', W).attr('height', rowH).style('fill', 'transparent')
+      .on('mousemove', (ev, r) => tip.show(ev, r.tip)).on('mouseleave', () => tip.hide());
+  }
+};
+document.querySelectorAll('.eco [data-go]').forEach((b) => b.addEventListener('click', () => {
+  const t = document.getElementById(b.getAttribute('data-go'));
+  if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'});
+}));
+</script>
+
+<script>
+dash.draw('clock', {
+  mount(el) {
+    const tick = () => { el.textContent = new Intl.DateTimeFormat('id-ID', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'}).format(new Date()) + ' WIB'; };
+    tick(); return setInterval(tick, 30000);
+  },
+  update() {},
+  unmount(el, id) { clearInterval(id); }
+});
+dash.draw('asof', (el) => {
+  const d = dash.data('harian');
+  if (d.status !== 'ok' || !d.data.length) { el.textContent = '—'; return; }
+  const i = d.data.length - 1; el.setAttribute('data-row', String(i)); el.textContent = window.ECO.tgl(d.data[i].tanggal);
+});
+dash.draw('kpi', (el) => {
+  const d = dash.data('ringkasan');
+  if (d.status !== 'loading') el.classList.remove('dash-skeleton');
+  if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
+  el.textContent = window.ECO.fmt(d.data[0][el.dataset.field]);
+});
+dash.draw('kum', (el) => {
+  const d = dash.data('kumulatif');
+  if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
+  el.textContent = window.ECO.fmt(d.data[0][el.dataset.field]);
+});
+dash.draw('ring', (el) => {
+  const d = dash.data('ringkasan');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
+  const r0 = d.data[0], pct = r0.cakupan / 100, S = 320, c = S / 2;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${S} ${S}`).attr('aria-hidden', 'true');
+  const defs = svg.append('defs');
+  const gr = defs.append('linearGradient').attr('id', 'ecoArc').attr('x1', 0).attr('x2', 1);
+  gr.append('stop').attr('offset', 0).attr('stop-color', '#0a84ff'); gr.append('stop').attr('offset', 1).attr('stop-color', '#19d3ff');
+  const glow = defs.append('filter').attr('id', 'ecoGlow');
+  glow.append('feGaussianBlur').attr('stdDeviation', 4).attr('result', 'b');
+  const m = glow.append('feMerge'); m.append('feMergeNode').attr('in', 'b'); m.append('feMergeNode').attr('in', 'SourceGraphic');
+  svg.append('ellipse').attr('cx', c).attr('cy', S - 34).attr('rx', 130).attr('ry', 22).style('fill', 'rgba(25,211,255,.08)').style('stroke', 'rgba(25,211,255,.35)');
+  const spin = svg.append('g').attr('class', 'eco-spin');
+  spin.append('circle').attr('cx', c).attr('cy', c - 14).attr('r', 140).style('fill', 'none').style('stroke', 'rgba(25,211,255,.25)').style('stroke-dasharray', '2 10');
+  svg.append('circle').attr('cx', c).attr('cy', c - 14).attr('r', 118).style('fill', 'rgba(4,11,21,.6)').style('stroke', 'rgba(255,255,255,.07)').style('stroke-width', 16);
+  const arc = d3.arc().innerRadius(110).outerRadius(126).cornerRadius(8).startAngle(0);
+  svg.append('path').attr('transform', `translate(${c},${c - 14})`).attr('d', arc({endAngle: 2 * Math.PI * pct})).style('fill', 'url(#ecoArc)').attr('filter', 'url(#ecoGlow)');
+  const u = svg.append('g').attr('transform', `translate(${c - 52},${c - 70})`).style('fill', 'none').style('stroke', '#19d3ff').style('stroke-width', 1.4).style('opacity', .85);
+  u.append('rect').attr('width', 104).attr('height', 58).attr('rx', 4);
+  [12, 26, 40].forEach((y) => u.append('rect').attr('x', 8).attr('y', y - 4).attr('width', 64).attr('height', 8).attr('rx', 4));
+  u.append('rect').attr('x', 80).attr('y', 6).attr('width', 16).attr('height', 46).attr('rx', 6);
+  svg.append('text').attr('x', c).attr('y', c + 28).attr('text-anchor', 'middle').style('fill', '#e6f6ff').style('font-size', '44px').style('font-weight', 300).text(`${r0.cakupan}%`);
+  svg.append('text').attr('x', c).attr('y', c + 50).attr('text-anchor', 'middle').style('fill', '#86a9c2').style('font-size', '12px').text('cakupan pemeriksaan item form');
+});
+dash.draw('merek-cards', (el) => {
+  const d = dash.data('merek'), it = dash.data('item');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Data merek gagal dimuat.' : '—'; return; }
+  const add = (name, kode, v, t, note, mk) => {
+    const c = document.createElement('div'); c.className = 'eco-mcard';
+    const n = document.createElement('div'); n.className = 'n'; n.textContent = name;
+    const k = document.createElement('div'); k.className = 'k'; k.textContent = kode;
+    const val = document.createElement('div'); val.className = 'v';
+    const vs = document.createElement('span'); vs.textContent = v;
+    const sm = document.createElement('small'); sm.textContent = ` / ${t}`;
+    val.append(vs, sm);
+    const bar = document.createElement('div'); bar.className = 'eco-bar';
+    const fill = document.createElement('i'); fill.style.width = Math.min(100, t ? 100 * v / t : 0) + '%'; bar.appendChild(fill);
+    const cc = document.createElement('div'); cc.className = 'c'; cc.textContent = note;
+    c.append(n, k, val, bar, cc);
+    Object.entries(mk).forEach(([a, b]) => vs.setAttribute(a, b));
+    el.appendChild(c);
+  };
+  d.data.forEach((r, i) => add(r.merek, `Kode ${r.kode} · serial ${r.rentang_serial}`, Number(r.terverifikasi) || 0, Number(r.jumlah_serial) || 0, r.catatan || '', {'data-source': 'merek', 'data-field': 'terverifikasi', 'data-row': String(i)}));
+  if (it.status === 'ok') {
+    const lm = it.data.find((r) => String(r.no) === '11');
+    if (lm) add('Lemari isi galon', 'Item 11 · berlanjut', Number(lm.terverifikasi) || 0, Number(lm.target) || 38, lm.catatan || '', {'data-source': 'item', 'data-field': 'terverifikasi', 'data-where': 'no=11'});
+  }
+});
+dash.draw('gauge', (el) => {
+  const d = dash.data('ringkasan');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
+  const v = d.data[0].unit_swro, t = window.ECO.target, p = Math.min(v / t, 1);
+  const W = Math.min(el.clientWidth || 300, 320), H = W * 0.62, c = W / 2, R = W * 0.42;
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', `${v} dari ${t} unit Paket III terverifikasi`);
+  const a = d3.arc().innerRadius(R - 14).outerRadius(R).cornerRadius(7).startAngle(-Math.PI * 0.75);
+  const g = svg.append('g').attr('transform', `translate(${c},${R + 10})`);
+  g.append('path').attr('d', a({endAngle: Math.PI * 0.75})).style('fill', 'rgba(255,255,255,.07)');
+  g.append('path').attr('d', a({endAngle: -Math.PI * 0.75 + 1.5 * Math.PI * p})).style('fill', '#19d3ff').style('filter', 'drop-shadow(0 0 6px #19d3ff)');
+  g.append('text').attr('text-anchor', 'middle').attr('y', 4).style('font-size', '38px').style('font-weight', 300).style('fill', '#e6f6ff').text(v);
+  g.append('text').attr('text-anchor', 'middle').attr('y', 26).attr('class', 'm').text(`dari ${t} unit Paket III`);
+  const tip = window.ECO.tip(el);
+  svg.on('mousemove', (ev) => tip.show(ev, `${v} unit terverifikasi dari ${t} unit Paket III (${Math.round(100 * p)}%)`)).on('mouseleave', () => tip.hide());
+});
+dash.draw('foto-bars', (el) => {
+  const d = dash.data('harian'), k = dash.data('kumulatif');
+  el.replaceChildren();
+  if (d.status !== 'ok') { window.ECO.wait(el, d, 'Data harian'); return; }
+  const W = Math.max(260, el.clientWidth || 400), H = 170, m = {t: 26, b: 34, l: 8, r: 8};
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Jumlah foto dokumentasi per hari');
+  const x = d3.scaleBand().domain(d.data.map((r) => r.tanggal)).range([m.l, W - m.r]).padding(0.45);
+  const y = d3.scaleLinear().domain([0, d3.max(d.data, (r) => Number(r.foto)) || 1]).range([H - m.b, m.t]);
+  const tip = window.ECO.tip(el);
+  const g = svg.selectAll('g').data(d.data).join('g');
+  g.append('rect').attr('x', (r) => x(r.tanggal)).attr('width', x.bandwidth()).attr('y', (r) => y(Number(r.foto))).attr('height', (r) => y(0) - y(Number(r.foto))).attr('rx', 4)
+    .style('fill', '#19d3ff').style('filter', 'drop-shadow(0 0 6px #19d3ff)');
+  g.append('text').attr('x', (r) => x(r.tanggal) + x.bandwidth() / 2).attr('y', (r) => y(Number(r.foto)) - 6).attr('text-anchor', 'middle').text((r) => r.foto);
+  g.append('text').attr('class', 'm').attr('x', (r) => x(r.tanggal) + x.bandwidth() / 2).attr('y', H - 12).attr('text-anchor', 'middle').text((r) => window.ECO.tgl(r.tanggal));
+  g.append('rect').attr('x', (r) => x(r.tanggal) - 10).attr('width', x.bandwidth() + 20).attr('y', 0).attr('height', H).style('fill', 'transparent')
+    .on('mousemove', (ev, r) => tip.show(ev, `${window.ECO.tgl(r.tanggal)}\n${r.foto} foto · ${r.unit_swro} unit SWRO · ${r.lemari} lemari · ${r.peti} peti\n${r.kegiatan}`)).on('mouseleave', () => tip.hide());
+});
+dash.draw('items', (el) => {
+  const d = dash.data('item');
+  if (d.status !== 'ok') { window.ECO.wait(el, d, 'Data item'); return; }
+  const rows = d.data.map((r) => {
+    const v = Number(r.terverifikasi) || 0, t = Number(r.target) || 38, nc = Number(r.nc) || 0;
+    return {label: `${r.no}. ${r.item}`, value: v, color: nc > 0 ? '#ff5c7a' : (window.ECO.col[r.status] || '#3a5670'),
+      end: `${v}/${t}`, tip: `${r.no}. ${r.item} · ${r.status}${nc ? ` · NC ${nc}` : ''}\n${v} dari ${t}\n${r.catatan || ''}`};
+  });
+  window.ECO.bars(el, rows, {max: 38, aria: 'Progres verifikasi 15 item form dibanding target 38'});
+});
+dash.draw('kategori', (el) => {
+  const d = dash.data('temuan_kategori');
+  if (d.status !== 'ok' || !d.data) { window.ECO.wait(el, d, 'Data temuan'); return; }
+  const max = d3.max(d.data, (r) => r.jumlah) || 1;
+  const col = {Mutu: '#19d3ff', Administrasi: '#8f7bff', K3: '#ff5c7a', Jadwal: '#ffb547'};
+  window.ECO.bars(el, d.data.map((r) => ({label: r.kategori, value: r.jumlah, color: col[r.kategori] || '#19d3ff', end: String(r.jumlah), tip: `${r.kategori}: ${r.jumlah} temuan terbuka`})),
+    {max, aria: 'Jumlah temuan terbuka per kategori'});
+});
+dash.draw('bagian-c', (el) => {
+  const d = dash.data('bagian_c');
+  el.replaceChildren();
+  if (d.status !== 'ok') { const li = document.createElement('li'); li.textContent = d.status === 'error' ? 'Checklist gagal dimuat.' : '—'; el.appendChild(li); return; }
+  const st = {Sesuai: ['#2ee59d', '✓'], 'Perlu perbaikan': ['#ff5c7a', '!'], 'Belum dapat dicek': ['#ffb547', '?'], 'Belum diperiksa': ['#3a5670', '○'], 'Belum diterima': ['#ffb547', '…']};
+  d.data.forEach((r, i) => {
+    const li = document.createElement('li');
+    const ic = document.createElement('span'); ic.className = 'ic';
+    const s = st[r.status] || ['#3a5670', '○']; ic.style.background = s[0]; ic.textContent = s[1];
+    const body = document.createElement('div');
+    const t = document.createElement('div'); t.textContent = r.syarat;
+    const sub = document.createElement('div'); sub.className = 'sub';
+    const stt = document.createElement('b'); stt.style.color = s[0]; stt.textContent = r.status;
+    stt.setAttribute('data-source', 'bagian_c'); stt.setAttribute('data-field', 'status'); stt.setAttribute('data-row', String(i));
+    sub.append(`${r.kelompok} · `, stt, ` · ${r.keterangan || ''}`);
+    body.append(t, sub); li.append(ic, body); el.appendChild(li);
+  });
+});
+dash.draw('hari', (el) => {
+  const d = dash.data('ringkasan_harian');
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Ringkasan harian gagal dimuat.' : '—'; return; }
+  d.data.forEach((r, i) => {
+    const c = document.createElement('div'); c.className = 'eco-day';
+    c.setAttribute('data-source', 'ringkasan_harian'); c.setAttribute('data-field', 'ringkasan'); c.setAttribute('data-row', String(i));
+    const h = document.createElement('h3'); h.textContent = r.judul;
+    const t = document.createElement('div'); t.className = 'dt'; t.textContent = window.ECO.tgl(r.tanggal);
+    const p = document.createElement('p'); p.textContent = r.ringkasan;
+    c.append(h, t, p); el.appendChild(c);
+  });
+});
+dash.draw('rekon-rows', (tb) => {
+  const d = dash.data('rekonsiliasi');
+  tb.replaceChildren();
+  if (d.status !== 'ok') { const td = tb.insertRow().insertCell(); td.colSpan = 5; td.textContent = d.status === 'error' ? 'Tabel rekonsiliasi gagal dimuat.' : '—'; return; }
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = r.indikator;
+    const v = tr.insertCell(); v.className = 'num'; v.textContent = r.nilai;
+    tr.insertCell().textContent = r.acuan; tr.insertCell().textContent = r.bukti; tr.insertCell().textContent = r.penjelasan;
+  });
+});
+dash.draw('temuan-rows', (tb) => {
+  const d = dash.data('temuan');
+  tb.replaceChildren();
+  if (d.status !== 'ok') { const td = tb.insertRow().insertCell(); td.colSpan = 6; td.textContent = d.status === 'error' ? 'Daftar temuan gagal dimuat.' : '—'; return; }
+  d.data.forEach((r) => {
+    const tr = tb.insertRow();
+    tr.insertCell().textContent = r.id;
+    tr.insertCell().textContent = window.ECO.tgl(r.tanggal);
+    tr.insertCell().textContent = r.uraian;
+    tr.insertCell().textContent = r.kategori;
+    const c = tr.insertCell(); const s = document.createElement('span');
+    s.className = 'eco-pill' + (['Tinggi', 'Sedang', 'Rendah'].includes(r.tingkat) ? ' t-' + r.tingkat : ''); s.textContent = r.tingkat; c.appendChild(s);
+    tr.insertCell().textContent = r.status;
+  });
+});
+</script>
+
+</div>
+</body>
+</html>
