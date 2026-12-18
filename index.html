@@ -71,6 +71,10 @@ window.dash = (function () {
 .eco-brand p{margin:2px 0 0;color:var(--acc);font-size:13px}
 .eco-clock{text-align:right}
 .eco-clock .d{font-size:12px;color:var(--mu)}
+.eco-asof{font-size:17px;font-weight:600;color:var(--tx)}
+.eco-asof b{color:var(--acc);font-weight:700}
+.eco-clock-box{margin-top:16px;padding-top:10px;border-top:1px solid var(--line)}
+.eco-clock-box .l{font-size:11px;color:var(--mu);text-transform:uppercase;letter-spacing:.08em}
 .eco-clock .t{font-size:34px;font-weight:300;letter-spacing:.04em;color:var(--tx);text-shadow:0 0 12px rgba(25,211,255,.6);font-variant-numeric:tabular-nums}
 .eco-take{font-size:14px;line-height:1.55;color:var(--tx)}
 .eco-take b{color:var(--acc);font-weight:600}
@@ -146,8 +150,12 @@ window.dash = (function () {
         </div>
       </div>
       <div class="eco-clock">
-        <div class="d">Data per <span data-draw="asof" data-source="harian" data-field="tanggal">—</span> · Sepatan, Tangerang</div>
-        <div class="t" data-draw="clock">—</div>
+        <div class="eco-asof">Data per <b data-draw="asof" data-source="harian" data-field="tanggal">—</b></div>
+        <div class="d">Tanggal kegiatan terakhir yang terdokumentasi · Sepatan, Tangerang</div>
+        <div class="eco-clock-box">
+          <div class="l">Jam saat ini (WIB)</div>
+          <div class="t" data-draw="clock">—</div>
+        </div>
       </div>
     </header>
 
@@ -324,7 +332,7 @@ document.querySelectorAll('.eco [data-go]').forEach((b) => b.addEventListener('c
 <script>
 dash.draw('clock', {
   mount(el) {
-    const tick = () => { el.textContent = new Intl.DateTimeFormat('id-ID', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'}).format(new Date()) + ' WIB'; };
+    const tick = () => { el.textContent = new Intl.DateTimeFormat('id-ID', {hour: '2-digit', minute: '2-digit', timeZone: 'Asia/Jakarta'}).format(new Date()); };
     tick(); return setInterval(tick, 30000);
   },
   update() {},
