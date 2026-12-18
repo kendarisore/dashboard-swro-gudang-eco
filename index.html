@@ -12,7 +12,7 @@ html,body{margin:0;background:#040b15}
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script>
 window.dash = (function () {
-  const files = {merek:'merek', item:'item', temuan:'temuan', harian:'harian', ringkasan_harian:'ringkasan_harian', rekonsiliasi:'rekonsiliasi', bagian_c:'bagian_c'};
+  const files = {merek:'merek', item:'item', temuan:'temuan', harian:'harian', ringkasan_harian:'ringkasan_harian', rekonsiliasi:'rekonsiliasi', bagian_c:'bagian_c', rekomendasi:'rekomendasi'};
   const store = {}, calcs = {}, draws = {};
   function data(id) {
     if (calcs[id]) {
@@ -128,6 +128,19 @@ window.dash = (function () {
 .eco-foot{font-size:11px;color:var(--mu);text-align:center}
 @media (max-width:760px){.eco{grid-template-columns:minmax(0,1fr)}.eco-nav{flex-direction:row;overflow-x:auto;position:static}.eco-nav button{min-width:72px}.eco-hero{grid-template-columns:minmax(0,1fr)}.eco-float{flex-direction:row;flex-wrap:wrap}.eco-float>*{flex:1 1 140px}}
 @media (prefers-reduced-motion:no-preference){.eco-spin{animation:ecoSpin 40s linear infinite;transform-origin:center;transform-box:fill-box}@keyframes ecoSpin{to{transform:rotate(360deg)}}}
+.eco-tiles{display:grid;grid-template-columns:repeat(auto-fit,minmax(165px,1fr));gap:12px}
+.eco-tile{--c:#19d3ff;border-radius:14px;padding:14px 14px 12px;border:1px solid var(--c);background:linear-gradient(150deg,color-mix(in srgb,var(--c) 30%,transparent),rgba(9,28,48,.75) 72%);box-shadow:0 0 18px color-mix(in srgb,var(--c) 28%,transparent);position:relative;min-height:116px;min-width:0}
+.eco-tile .l{font-size:13px;color:var(--tx);font-weight:500;padding-right:40px}
+.eco-tile .v{font-size:32px;font-weight:700;margin:6px 0 2px;font-variant-numeric:tabular-nums;color:#fff}
+.eco-tile .s{font-size:12px;color:var(--c)}
+.eco-tile svg.ti{position:absolute;right:12px;top:12px;width:34px;height:34px;stroke:var(--c);fill:none;stroke-width:1.6;filter:drop-shadow(0 0 6px var(--c))}
+.eco-rec{list-style:none;margin:0;padding:0;display:grid;grid-template-columns:repeat(auto-fit,minmax(280px,1fr));gap:10px}
+.eco-rec li{display:grid;grid-template-columns:22px minmax(0,1fr);gap:8px;font-size:13px;line-height:1.45;padding:10px;border:1px solid rgba(25,211,255,.14);border-radius:10px;background:rgba(9,28,48,.5)}
+.eco-rec svg{width:20px;height:20px;stroke:#2ee59d;fill:none;stroke-width:2.4}
+.eco-rec .sub{font-size:11.5px;color:var(--mu);margin-top:2px}
+.eco-donut-wrap{display:flex;gap:14px;align-items:center;flex-wrap:wrap}
+.eco-donut-leg{display:flex;flex-direction:column;gap:6px;font-size:12.5px}
+.eco-donut-leg i{display:inline-block;width:10px;height:10px;border-radius:50%;margin-right:6px}
 </style>
 
 <div class="eco">
@@ -137,6 +150,7 @@ window.dash = (function () {
     <button data-go="progres-item"><svg viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg>Item form</button>
     <button data-go="bagian-c"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/><path d="M8.5 12l2.5 2.5 4.5-5"/></svg>Label &amp; Dokumen</button>
     <button data-go="ringkasan-kegiatan"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M8 2v4M16 2v4M4 10h16"/></svg>Kegiatan</button>
+    <button data-go="rekomendasi"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Tindak lanjut</button>
     <button data-go="daftar-temuan"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg>Temuan</button>
   </nav>
 
@@ -160,33 +174,37 @@ window.dash = (function () {
     </header>
 
     <section class="eco-panel" id="ringkasan-atas">
-      <p class="eco-take" style="margin:0 0 12px">Per tanggal data terakhir, <b data-draw="kpi" data-source="ringkasan" data-field="unit_swro" data-row="0">—</b> unit SWRO sudah ditag dan cocok dengan nameplate, <b data-draw="kpi" data-source="ringkasan" data-field="item_diperiksa" data-row="0">—</b> dari 15 item form mulai diperiksa, dan <b data-draw="kpi" data-source="ringkasan" data-field="temuan_terbuka" data-row="0">—</b> temuan masih terbuka.</p>
-      <div class="eco-hero">
-        <div class="eco-float">
-          <div class="eco-panel eco-mini" id="kpi-unit" data-embeddable><div class="l">Unit SWRO terverifikasi</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="unit_swro" data-row="0">—</div><div class="s">target Paket III: 38 unit</div></div>
-          <div class="eco-panel eco-mini" id="kpi-lemari" data-embeddable><div class="l">Lemari isi galon</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="lemari" data-row="0">—</div><div class="s">status berlanjut</div></div>
-        </div>
-        <div class="eco-ring" id="cakupan" data-embeddable data-draw="ring" data-source="ringkasan" role="img" aria-label="Cakupan pemeriksaan item form"></div>
-        <div class="eco-float">
-          <div class="eco-panel eco-mini" id="kpi-temuan" data-embeddable><div class="l">Temuan terbuka</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="temuan_terbuka" data-row="0">—</div><div class="s">tinggi <span data-draw="kpi" data-source="ringkasan" data-field="temuan_tinggi" data-row="0">—</span> · status NC <span data-draw="kpi" data-source="ringkasan" data-field="nc" data-row="0">—</span></div></div>
-          <div class="eco-panel eco-mini" id="kpi-foto" data-embeddable><div class="l">Foto bergeotag</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="foto" data-row="0">—</div><div class="s">dasar seluruh angka</div></div>
-        </div>
+      <p class="eco-take" style="margin:0 0 14px">Per tanggal data terakhir, <b data-draw="kpi" data-source="ringkasan" data-field="unit_swro" data-row="0">—</b> unit SWRO sudah ditag dan cocok dengan nameplate, <b data-draw="kpi" data-source="ringkasan" data-field="item_diperiksa" data-row="0">—</b> dari 15 item form mulai diperiksa, dan <b data-draw="kpi" data-source="ringkasan" data-field="temuan_terbuka" data-row="0">—</b> temuan masih terbuka.</p>
+      <div class="eco-tiles" id="angka-utama">
+        <div class="eco-tile" style="--c:#19d3ff" id="kpi-unit" data-embeddable><svg class="ti" viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M6 10h9M6 14h9M18 9v6"/></svg><div class="l">Unit SWRO terverifikasi</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="unit_swro" data-row="0">—</div><div class="s"><span data-draw="chg" data-source="perubahan" data-field="unit_swro" data-row="0">—</span> pada <span data-draw="chgdate" data-source="perubahan" data-field="tanggal" data-row="0">—</span></div></div>
+        <div class="eco-tile" style="--c:#ffb547" id="kpi-lemari" data-embeddable><svg class="ti" viewBox="0 0 24 24"><rect x="5" y="3" width="14" height="18" rx="1"/><path d="M5 10h14M12 3v18"/></svg><div class="l">Lemari isi galon</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="lemari" data-row="0">—</div><div class="s"><span data-draw="chg" data-source="perubahan" data-field="lemari" data-row="0">—</span> pada <span data-draw="chgdate" data-source="perubahan" data-field="tanggal" data-row="0">—</span> · berlanjut</div></div>
+        <div class="eco-tile" style="--c:#0a84ff" id="kpi-foto" data-embeddable><svg class="ti" viewBox="0 0 24 24"><path d="M4 8h3l2-3h6l2 3h3v11H4z"/><circle cx="12" cy="13" r="3.5"/></svg><div class="l">Foto bergeotag</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="foto" data-row="0">—</div><div class="s"><span data-draw="chg" data-source="perubahan" data-field="foto" data-row="0">—</span> pada <span data-draw="chgdate" data-source="perubahan" data-field="tanggal" data-row="0">—</span></div></div>
+        <div class="eco-tile" style="--c:#ff5c7a" id="kpi-temuan" data-embeddable><svg class="ti" viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/><path d="M12 10v5M12 18v.5"/></svg><div class="l">Temuan terbuka</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="temuan_terbuka" data-row="0">—</div><div class="s"><span data-draw="chg" data-source="perubahan" data-field="temuan" data-row="0">—</span> pada <span data-draw="chgdate" data-source="perubahan" data-field="tanggal" data-row="0">—</span> · tinggi <span data-draw="kpi" data-source="ringkasan" data-field="temuan_tinggi" data-row="0">—</span></div></div>
+        <div class="eco-tile" style="--c:#2ee59d" id="kpi-item" data-embeddable><svg class="ti" viewBox="0 0 24 24"><path d="M4 20V10M10 20V4M16 20v-7M22 20H2"/></svg><div class="l">Item form diperiksa</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="item_diperiksa" data-row="0">—</div><div class="s">dari 15 item · belum <span data-draw="kpi" data-source="ringkasan" data-field="item_belum" data-row="0">—</span></div></div>
+        <div class="eco-tile" style="--c:#c77dff" id="kpi-nc" data-embeddable><svg class="ti" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M8 8l8 8M16 8l-8 8"/></svg><div class="l">Status NC</div><div class="v dash-skeleton" data-draw="kpi" data-source="ringkasan" data-field="nc" data-row="0">—</div><div class="s">tidak sesuai, perlu perbaikan</div></div>
       </div>
     </section>
 
-    <section class="eco-panel" id="unit-merek" data-embeddable>
-      <h2 class="eco-sec"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h10M7 14h10"/></svg>Unit SWRO per merek</h2>
-      <div class="eco-cards" data-draw="merek-cards" data-source="merek item"></div>
-    </section>
-
     <div class="eco-two">
+      <section class="eco-panel" id="cakupan" data-embeddable>
+        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M12 3a9 9 0 0 1 9 9"/></svg>Cakupan pemeriksaan item form</h2>
+        <div class="eco-ring" data-draw="ring" data-source="ringkasan" role="img" aria-label="Cakupan pemeriksaan item form"></div>
+      </section>
       <section class="eco-panel" id="gauge-unit" data-embeddable>
-        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>Cakupan unit terhadap Paket III</h2>
+        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M4 16a8 8 0 1 1 16 0"/><path d="M12 16l4-5"/></svg>Unit terverifikasi terhadap Paket III</h2>
         <div class="eco-chart" data-draw="gauge" data-source="ringkasan" role="img" aria-label="Unit SWRO terverifikasi dibanding 38 unit Paket III"></div>
       </section>
-      <section class="eco-panel" id="foto-harian" data-embeddable>
-        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M13 2L4 14h7l-1 8 9-12h-7z"/></svg>Dokumentasi per hari</h2>
-        <div class="eco-chart" data-draw="foto-bars" data-source="harian kumulatif"></div>
+    </div>
+
+    <div class="eco-two">
+      <section class="eco-panel" id="tren-harian" data-embeddable>
+        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M3 17l6-6 4 4 8-8"/></svg>Tren harian: foto &amp; unit kumulatif</h2>
+        <div class="eco-legend"><span><i style="background:#0a84ff"></i>Foto per hari</span><span><i style="background:#2ee59d;border-radius:50%"></i>Unit SWRO kumulatif</span></div>
+        <div class="eco-chart" data-draw="trend" data-source="harian"></div>
+      </section>
+      <section class="eco-panel" id="temuan-kategori" data-embeddable>
+        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="4"/></svg>Temuan terbuka per kategori</h2>
+        <div class="eco-chart" data-draw="donut" data-source="temuan_kategori"></div>
       </section>
     </div>
 
@@ -197,15 +215,20 @@ window.dash = (function () {
     </section>
 
     <div class="eco-two">
+      <section class="eco-panel" id="unit-merek" data-embeddable>
+        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><rect x="3" y="6" width="18" height="12" rx="2"/><path d="M7 10h10M7 14h10"/></svg>Unit SWRO per merek</h2>
+        <div class="eco-chart" data-draw="merek-bars" data-source="merek"></div>
+      </section>
       <section class="eco-panel" id="bagian-c" data-embeddable>
         <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M12 3l8 3v6c0 5-3.5 8-8 9-4.5-1-8-4-8-9V6z"/></svg>Bagian C · Label &amp; dokumen teknis</h2>
         <ul class="eco-check" data-draw="bagian-c" data-source="bagian_c"></ul>
       </section>
-      <section class="eco-panel" id="temuan-kategori" data-embeddable>
-        <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M12 3l10 18H2z"/></svg>Temuan terbuka per kategori</h2>
-        <div class="eco-chart" data-draw="kategori" data-source="temuan_kategori"></div>
-      </section>
     </div>
+
+    <section class="eco-panel" id="rekomendasi" data-embeddable>
+      <h2 class="eco-sec"><svg viewBox="0 0 24 24"><path d="M5 12l4 4 10-10"/></svg>Tindak lanjut &amp; rekomendasi</h2>
+      <ul class="eco-rec" data-draw="rekom" data-source="rekomendasi"></ul>
+    </section>
 
     <section class="eco-panel" id="ringkasan-kegiatan">
       <h2 class="eco-sec"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M4 10h16"/></svg>Ringkasan laporan kegiatan</h2>
@@ -261,6 +284,17 @@ dash.calc('ringkasan', {
       temuan_tinggi: temuan.filter((r) => r.status === 'Terbuka' && r.tingkat === 'Tinggi').length,
       foto: d3.sum(harian, (r) => n(r.foto))
     }];
+  }
+});
+dash.calc('perubahan', {
+  title: 'Tambahan pada hari terakhir',
+  description: 'Jumlah yang bertambah pada tanggal kegiatan terakhir.',
+  inputs: ['harian', 'temuan'],
+  fn: (harian, temuan) => {
+    const n = (v) => Number(v) || 0;
+    const last = harian[harian.length - 1] || {};
+    return [{tanggal: last.tanggal || '', unit_swro: n(last.unit_swro), lemari: n(last.lemari), foto: n(last.foto),
+      temuan: temuan.filter((r) => r.tanggal === last.tanggal).length}];
   }
 });
 dash.calc('kumulatif', {
@@ -379,63 +413,128 @@ dash.draw('ring', (el) => {
   svg.append('text').attr('x', c).attr('y', c + 28).attr('text-anchor', 'middle').style('fill', '#e6f6ff').style('font-size', '44px').style('font-weight', 300).text(`${r0.cakupan}%`);
   svg.append('text').attr('x', c).attr('y', c + 50).attr('text-anchor', 'middle').style('fill', '#86a9c2').style('font-size', '12px').text('cakupan pemeriksaan item form');
 });
-dash.draw('merek-cards', (el) => {
-  const d = dash.data('merek'), it = dash.data('item');
-  el.replaceChildren();
-  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Data merek gagal dimuat.' : '—'; return; }
-  const add = (name, kode, v, t, note, mk) => {
-    const c = document.createElement('div'); c.className = 'eco-mcard';
-    const n = document.createElement('div'); n.className = 'n'; n.textContent = name;
-    const k = document.createElement('div'); k.className = 'k'; k.textContent = kode;
-    const val = document.createElement('div'); val.className = 'v';
-    const vs = document.createElement('span'); vs.textContent = v;
-    const sm = document.createElement('small'); sm.textContent = ` / ${t}`;
-    val.append(vs, sm);
-    const bar = document.createElement('div'); bar.className = 'eco-bar';
-    const fill = document.createElement('i'); fill.style.width = Math.min(100, t ? 100 * v / t : 0) + '%'; bar.appendChild(fill);
-    const cc = document.createElement('div'); cc.className = 'c'; cc.textContent = note;
-    c.append(n, k, val, bar, cc);
-    Object.entries(mk).forEach(([a, b]) => vs.setAttribute(a, b));
-    el.appendChild(c);
-  };
-  d.data.forEach((r, i) => add(r.merek, `Kode ${r.kode} · serial ${r.rentang_serial}`, Number(r.terverifikasi) || 0, Number(r.jumlah_serial) || 0, r.catatan || '', {'data-source': 'merek', 'data-field': 'terverifikasi', 'data-row': String(i)}));
-  if (it.status === 'ok') {
-    const lm = it.data.find((r) => String(r.no) === '11');
-    if (lm) add('Lemari isi galon', 'Item 11 · berlanjut', Number(lm.terverifikasi) || 0, Number(lm.target) || 38, lm.catatan || '', {'data-source': 'item', 'data-field': 'terverifikasi', 'data-where': 'no=11'});
-  }
+dash.draw('chg', (el) => {
+  const d = dash.data('perubahan');
+  if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
+  const v = d.data[0][el.dataset.field];
+  el.textContent = (v > 0 ? '+' : '') + window.ECO.fmt(v) + (v > 0 ? ' ↑' : '');
+});
+dash.draw('chgdate', (el) => {
+  const d = dash.data('perubahan');
+  if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
+  const t = window.ECO.tgl(d.data[0].tanggal).split(' '); el.textContent = t.slice(0, 2).join(' ');
 });
 dash.draw('gauge', (el) => {
   const d = dash.data('ringkasan');
   el.replaceChildren();
   if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
   const v = d.data[0].unit_swro, t = window.ECO.target, p = Math.min(v / t, 1);
-  const W = Math.min(el.clientWidth || 300, 320), H = W * 0.62, c = W / 2, R = W * 0.42;
+  const W = Math.min(Math.max(el.clientWidth, 260), 380), R = W * 0.4, H = R + 70, c = W / 2;
   const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', `${v} dari ${t} unit Paket III terverifikasi`);
-  const a = d3.arc().innerRadius(R - 14).outerRadius(R).cornerRadius(7).startAngle(-Math.PI * 0.75);
-  const g = svg.append('g').attr('transform', `translate(${c},${R + 10})`);
-  g.append('path').attr('d', a({endAngle: Math.PI * 0.75})).style('fill', 'rgba(255,255,255,.07)');
-  g.append('path').attr('d', a({endAngle: -Math.PI * 0.75 + 1.5 * Math.PI * p})).style('fill', '#19d3ff').style('filter', 'drop-shadow(0 0 6px #19d3ff)');
-  g.append('text').attr('text-anchor', 'middle').attr('y', 4).style('font-size', '38px').style('font-weight', 300).style('fill', '#e6f6ff').text(v);
-  g.append('text').attr('text-anchor', 'middle').attr('y', 26).attr('class', 'm').text(`dari ${t} unit Paket III`);
+  const g = svg.append('g').attr('transform', `translate(${c},${R + 16})`);
+  const A = (f) => -Math.PI / 2 + Math.PI * f;
+  const seg = [[0, .5, '#ff5c7a'], [.5, .8, '#ffb547'], [.8, 1, '#2ee59d']];
+  const arc = d3.arc().innerRadius(R - 22).outerRadius(R).padAngle(0.02);
+  seg.forEach(([a0, a1, col]) => g.append('path').attr('d', arc({startAngle: A(a0), endAngle: A(a1)})).style('fill', col).style('opacity', .9).style('filter', `drop-shadow(0 0 5px ${col})`));
+  const ang = A(p), nx = Math.sin(ang) * (R - 30), ny = -Math.cos(ang) * (R - 30);
+  g.append('line').attr('x1', 0).attr('y1', 0).attr('x2', nx).attr('y2', ny).style('stroke', '#e6f6ff').style('stroke-width', 4).style('stroke-linecap', 'round');
+  g.append('circle').attr('r', 9).style('fill', '#e6f6ff');
+  g.append('text').attr('text-anchor', 'middle').attr('y', -R * 0.35).style('font-size', '34px').style('font-weight', 700).style('fill', '#fff').text(`${Math.round(p * 100)}%`);
+  g.append('text').attr('text-anchor', 'middle').attr('y', 36).style('font-size', '14px').style('fill', '#e6f6ff').text(`${v} dari ${t} unit`);
+  g.append('text').attr('x', -R + 10).attr('y', 22).attr('text-anchor', 'middle').style('fill', '#ff5c7a').style('font-size', '12px').text('Rendah');
+  g.append('text').attr('x', R - 10).attr('y', 22).attr('text-anchor', 'middle').style('fill', '#2ee59d').style('font-size', '12px').text('Tinggi');
   const tip = window.ECO.tip(el);
   svg.on('mousemove', (ev) => tip.show(ev, `${v} unit terverifikasi dari ${t} unit Paket III (${Math.round(100 * p)}%)`)).on('mouseleave', () => tip.hide());
 });
-dash.draw('foto-bars', (el) => {
-  const d = dash.data('harian'), k = dash.data('kumulatif');
+dash.draw('trend', (el) => {
+  const d = dash.data('harian');
   el.replaceChildren();
   if (d.status !== 'ok') { window.ECO.wait(el, d, 'Data harian'); return; }
-  const W = Math.max(260, el.clientWidth || 400), H = 170, m = {t: 26, b: 34, l: 8, r: 8};
-  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Jumlah foto dokumentasi per hari');
-  const x = d3.scaleBand().domain(d.data.map((r) => r.tanggal)).range([m.l, W - m.r]).padding(0.45);
-  const y = d3.scaleLinear().domain([0, d3.max(d.data, (r) => Number(r.foto)) || 1]).range([H - m.b, m.t]);
+  let cum = 0;
+  const rows = d.data.map((r) => { cum += Number(r.unit_swro) || 0; return {t: r.tanggal, foto: Number(r.foto) || 0, unit: cum, r}; });
+  const W = Math.max(260, el.clientWidth || 400), H = 210, m = {t: 26, b: 30, l: 34, r: 34};
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Foto per hari dan unit SWRO kumulatif');
+  const x = d3.scaleBand().domain(rows.map((r) => r.t)).range([m.l, W - m.r]).padding(0.5);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.foto) * 1.15 || 1]).nice().range([H - m.b, m.t]);
+  const y2 = d3.scaleLinear().domain([0, Math.max(window.ECO.target, d3.max(rows, (r) => r.unit))]).range([H - m.b, m.t]);
+  y.ticks(4).forEach((tk) => svg.append('line').attr('x1', m.l).attr('x2', W - m.r).attr('y1', y(tk)).attr('y2', y(tk)).style('stroke', 'rgba(255,255,255,.07)'));
+  svg.append('g').attr('transform', `translate(${m.l},0)`).call(d3.axisLeft(y).ticks(4).tickSize(0)).call((g) => g.select('.domain').remove()).selectAll('text').attr('class', 'm');
+  svg.append('g').attr('transform', `translate(${W - m.r},0)`).call(d3.axisRight(y2).ticks(4).tickSize(0)).call((g) => g.select('.domain').remove()).selectAll('text').attr('class', 'm');
+  const defs = svg.append('defs'); const gr = defs.append('linearGradient').attr('id', 'ecoBarG').attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+  gr.append('stop').attr('offset', 0).attr('stop-color', '#19d3ff'); gr.append('stop').attr('offset', 1).attr('stop-color', '#0a3d8f');
+  svg.selectAll('rect.b').data(rows).join('rect').attr('x', (r) => x(r.t)).attr('width', x.bandwidth()).attr('y', (r) => y(r.foto)).attr('height', (r) => y(0) - y(r.foto)).attr('rx', 4).style('fill', 'url(#ecoBarG)');
+  svg.selectAll('text.bv').data(rows).join('text').attr('x', (r) => x(r.t) + x.bandwidth() / 2).attr('y', (r) => y(r.foto) - 6).attr('text-anchor', 'middle').text((r) => r.foto);
+  const cx = (r) => x(r.t) + x.bandwidth() / 2;
+  svg.append('path').datum(rows).attr('d', d3.line().x(cx).y((r) => y2(r.unit))).style('fill', 'none').style('stroke', '#2ee59d').style('stroke-width', 3).style('filter', 'drop-shadow(0 0 5px #2ee59d)');
+  svg.selectAll('circle.u').data(rows).join('circle').attr('cx', cx).attr('cy', (r) => y2(r.unit)).attr('r', 5).style('fill', '#2ee59d');
+  svg.selectAll('text.uv').data(rows).join('text').attr('x', (r) => cx(r) + 8).attr('y', (r) => y2(r.unit) - 8).style('fill', '#2ee59d').style('font-weight', 700).text((r) => r.unit);
+  svg.selectAll('text.xl').data(rows).join('text').attr('class', 'm').attr('x', cx).attr('y', H - 8).attr('text-anchor', 'middle').text((r) => window.ECO.tgl(r.t).split(' ').slice(0, 2).join(' '));
   const tip = window.ECO.tip(el);
-  const g = svg.selectAll('g').data(d.data).join('g');
-  g.append('rect').attr('x', (r) => x(r.tanggal)).attr('width', x.bandwidth()).attr('y', (r) => y(Number(r.foto))).attr('height', (r) => y(0) - y(Number(r.foto))).attr('rx', 4)
-    .style('fill', '#19d3ff').style('filter', 'drop-shadow(0 0 6px #19d3ff)');
-  g.append('text').attr('x', (r) => x(r.tanggal) + x.bandwidth() / 2).attr('y', (r) => y(Number(r.foto)) - 6).attr('text-anchor', 'middle').text((r) => r.foto);
-  g.append('text').attr('class', 'm').attr('x', (r) => x(r.tanggal) + x.bandwidth() / 2).attr('y', H - 12).attr('text-anchor', 'middle').text((r) => window.ECO.tgl(r.tanggal));
-  g.append('rect').attr('x', (r) => x(r.tanggal) - 10).attr('width', x.bandwidth() + 20).attr('y', 0).attr('height', H).style('fill', 'transparent')
-    .on('mousemove', (ev, r) => tip.show(ev, `${window.ECO.tgl(r.tanggal)}\n${r.foto} foto · ${r.unit_swro} unit SWRO · ${r.lemari} lemari · ${r.peti} peti\n${r.kegiatan}`)).on('mouseleave', () => tip.hide());
+  svg.selectAll('rect.h').data(rows).join('rect').attr('x', (r) => x(r.t) - 20).attr('width', x.bandwidth() + 40).attr('y', 0).attr('height', H).style('fill', 'transparent')
+    .on('mousemove', (ev, r) => tip.show(ev, `${window.ECO.tgl(r.t)}\n${r.foto} foto · unit kumulatif ${r.unit}\n${r.r.kegiatan}`)).on('mouseleave', () => tip.hide());
+});
+dash.draw('donut', (el) => {
+  const d = dash.data('temuan_kategori');
+  el.replaceChildren();
+  if (d.status !== 'ok' || !d.data) { window.ECO.wait(el, d, 'Data temuan'); return; }
+  const col = {Mutu: '#19d3ff', Administrasi: '#c77dff', K3: '#ff5c7a', Jadwal: '#ffb547'};
+  const total = d3.sum(d.data, (r) => r.jumlah) || 1;
+  const wrap = document.createElement('div'); wrap.className = 'eco-donut-wrap'; el.appendChild(wrap);
+  const S = 180, R = S / 2 - 6;
+  const svg = d3.select(wrap).append('svg').attr('viewBox', `0 0 ${S} ${S}`).style('width', S + 'px').style('max-width', '100%').attr('role', 'img').attr('aria-label', 'Proporsi temuan terbuka per kategori');
+  const g = svg.append('g').attr('transform', `translate(${S / 2},${S / 2})`);
+  const tip = window.ECO.tip(el);
+  g.selectAll('path').data(d3.pie().sort(null).value((r) => r.jumlah)(d.data)).join('path')
+    .attr('d', d3.arc().innerRadius(R * 0.62).outerRadius(R).padAngle(0.03).cornerRadius(4))
+    .style('fill', (a) => col[a.data.kategori] || '#19d3ff').style('filter', (a) => `drop-shadow(0 0 5px ${col[a.data.kategori] || '#19d3ff'})`)
+    .on('mousemove', (ev, a) => tip.show(ev, `${a.data.kategori}: ${a.data.jumlah} temuan (${Math.round(100 * a.data.jumlah / total)}%)`)).on('mouseleave', () => tip.hide());
+  g.append('text').attr('text-anchor', 'middle').attr('y', 4).style('font-size', '28px').style('font-weight', 700).style('fill', '#fff').text(total);
+  g.append('text').attr('text-anchor', 'middle').attr('y', 22).attr('class', 'm').text('temuan');
+  const leg = document.createElement('div'); leg.className = 'eco-donut-leg'; wrap.appendChild(leg);
+  d.data.forEach((r, i) => {
+    const row = document.createElement('div');
+    const dot = document.createElement('i'); dot.style.background = col[r.kategori] || '#19d3ff';
+    const v = document.createElement('b'); v.textContent = r.jumlah; v.setAttribute('data-source', 'temuan_kategori'); v.setAttribute('data-field', 'jumlah'); v.setAttribute('data-row', String(i));
+    row.append(dot, `${r.kategori} · `, v, ` (${Math.round(100 * r.jumlah / total)}%)`); leg.appendChild(row);
+  });
+});
+dash.draw('merek-bars', (el) => {
+  const d = dash.data('merek');
+  el.replaceChildren();
+  if (d.status !== 'ok') { window.ECO.wait(el, d, 'Data merek'); return; }
+  const rows = d.data.map((r) => ({m: r.merek, v: Number(r.terverifikasi) || 0, t: Number(r.jumlah_serial) || 0, r}));
+  const W = Math.max(240, el.clientWidth || 360), H = 230, m = {t: 30, b: 42, l: 8, r: 8};
+  const svg = d3.select(el).append('svg').attr('viewBox', `0 0 ${W} ${H}`).attr('height', H).attr('role', 'img').attr('aria-label', 'Unit SWRO terverifikasi per merek dibanding jumlah serial');
+  const x = d3.scaleBand().domain(rows.map((r) => r.m)).range([m.l, W - m.r]).padding(0.35);
+  const y = d3.scaleLinear().domain([0, d3.max(rows, (r) => r.t) || 1]).range([H - m.b, m.t]);
+  const defs = svg.append('defs'); const cols = ['#2ee59d', '#19d3ff', '#0a84ff'];
+  rows.forEach((r, i) => { const gr = defs.append('linearGradient').attr('id', 'ecoM' + i).attr('x1', 0).attr('x2', 0).attr('y1', 0).attr('y2', 1);
+    gr.append('stop').attr('offset', 0).attr('stop-color', cols[i % 3]); gr.append('stop').attr('offset', 1).attr('stop-color', cols[i % 3]).attr('stop-opacity', .25); });
+  const tip = window.ECO.tip(el);
+  rows.forEach((r, i) => {
+    svg.append('rect').attr('x', x(r.m)).attr('width', x.bandwidth()).attr('y', y(r.t)).attr('height', y(0) - y(r.t)).attr('rx', 6).style('fill', 'rgba(255,255,255,.05)').style('stroke', 'rgba(255,255,255,.12)').style('stroke-dasharray', '3 3');
+    svg.append('rect').attr('x', x(r.m)).attr('width', x.bandwidth()).attr('y', y(r.v)).attr('height', y(0) - y(r.v)).attr('rx', 6).style('fill', `url(#ecoM${i})`).style('filter', `drop-shadow(0 0 6px ${cols[i % 3]})`);
+    svg.append('text').attr('x', x(r.m) + x.bandwidth() / 2).attr('y', Math.min(y(r.v), y(r.t)) - 8).attr('text-anchor', 'middle').style('font-weight', 700).style('font-size', '14px').text(`${r.v}/${r.t}`);
+    svg.append('text').attr('class', 'm').attr('x', x(r.m) + x.bandwidth() / 2).attr('y', H - 22).attr('text-anchor', 'middle').text(r.m);
+    svg.append('text').attr('class', 'm').attr('x', x(r.m) + x.bandwidth() / 2).attr('y', H - 7).attr('text-anchor', 'middle').style('font-size', '10px').text(`serial ${r.r.rentang_serial}`);
+    svg.append('rect').attr('x', x(r.m)).attr('width', x.bandwidth()).attr('y', m.t).attr('height', H - m.t - m.b).style('fill', 'transparent')
+      .on('mousemove', (ev) => tip.show(ev, `${r.m} (${r.r.kode})\n${r.v} dari ${r.t} terverifikasi\n${r.r.catatan || ''}`)).on('mouseleave', () => tip.hide());
+  });
+});
+dash.draw('rekom', (el) => {
+  const d = dash.data('rekomendasi');
+  el.replaceChildren();
+  if (d.status !== 'ok') { const li = document.createElement('li'); li.textContent = d.status === 'error' ? 'Rekomendasi gagal dimuat.' : '—'; el.appendChild(li); return; }
+  d.data.forEach((r, i) => {
+    const li = document.createElement('li');
+    const ic = document.createElementNS('http://www.w3.org/2000/svg', 'svg'); ic.setAttribute('viewBox', '0 0 24 24');
+    const p = document.createElementNS('http://www.w3.org/2000/svg', 'path'); p.setAttribute('d', 'M5 12l4 4 10-10'); ic.appendChild(p);
+    const body = document.createElement('div');
+    const t = document.createElement('div'); t.textContent = r.tindakan;
+    t.setAttribute('data-source', 'rekomendasi'); t.setAttribute('data-field', 'tindakan'); t.setAttribute('data-row', String(i));
+    const sub = document.createElement('div'); sub.className = 'sub'; sub.textContent = `${r.terkait} · ${r.pihak} · ${r.status}`;
+    body.append(t, sub); li.append(ic, body); el.appendChild(li);
+  });
 });
 dash.draw('items', (el) => {
   const d = dash.data('item');
@@ -446,14 +545,6 @@ dash.draw('items', (el) => {
       end: `${v}/${t}`, tip: `${r.no}. ${r.item} · ${r.status}${nc ? ` · NC ${nc}` : ''}\n${v} dari ${t}\n${r.catatan || ''}`};
   });
   window.ECO.bars(el, rows, {max: 38, aria: 'Progres verifikasi 15 item form dibanding target 38'});
-});
-dash.draw('kategori', (el) => {
-  const d = dash.data('temuan_kategori');
-  if (d.status !== 'ok' || !d.data) { window.ECO.wait(el, d, 'Data temuan'); return; }
-  const max = d3.max(d.data, (r) => r.jumlah) || 1;
-  const col = {Mutu: '#19d3ff', Administrasi: '#8f7bff', K3: '#ff5c7a', Jadwal: '#ffb547'};
-  window.ECO.bars(el, d.data.map((r) => ({label: r.kategori, value: r.jumlah, color: col[r.kategori] || '#19d3ff', end: String(r.jumlah), tip: `${r.kategori}: ${r.jumlah} temuan terbuka`})),
-    {max, aria: 'Jumlah temuan terbuka per kategori'});
 });
 dash.draw('bagian-c', (el) => {
   const d = dash.data('bagian_c');

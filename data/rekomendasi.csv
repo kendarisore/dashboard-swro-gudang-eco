@@ -1,0 +1,8 @@
+no,tindakan,terkait,pihak,status
+1,"Perbaiki/ganti panel belakang lemari LMR.97 dan ubah tag menjadi HOLD sampai selesai",T-ECO-002,Penyedia,Terbuka
+2,"Lengkapi nama inspektor, paraf ACCEPTED dan tanggal pada tag yang belum lengkap",T-ECO-006/007,Tim inspeksi,Terbuka
+3,"Minta packing list per peti dan buka sampel peti untuk cek isi sparepart & media filter",T-ECO-009,Penyedia,Terbuka
+4,"Klarifikasi model lemari yang sesuai kontrak (A atau B) dan jumlah 60 vs 38",T-ECO-003/004,Penyedia & PPK,Terbuka
+5,"Minta datasheet pompa HPP (3 kW vs 4 kW) dan konfirmasi keberadaan VFD",T-ECO-013/014,Penyedia,Terbuka
+6,"Minta O&M manual, wiring diagram, P&ID dan MSDS chemical",Bagian C,Penyedia,Terbuka
+7,"Tertibkan K3 area perakitan: helm, sepatu keselamatan, kabel tidak melintang",T-ECO-012,Penyedia,Terbuka
