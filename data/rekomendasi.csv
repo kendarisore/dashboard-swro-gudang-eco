@@ -7,6 +7,7 @@ no,tindakan,terkait,pihak,status
 6,"Minta O&M manual, wiring diagram, P&ID dan MSDS chemical",Bagian C,Penyedia,Terbuka
 7,"Tertibkan K3 area perakitan: helm, sepatu keselamatan, kabel tidak melintang",T-ECO-012,Penyedia,Terbuka
 8,Isolasi sementara ujung kabel lemari; PPK/Tim Teknis putuskan sambungan steker atau langsung ke panel,T-ECO-022,PPK & Penyedia,Terbuka
-9,"Klarifikasi jumlah item per paket (mesin cuci galon 85, tangki 450, lemari 60) terhadap BA-038",T-ECO-018/024,Penyedia & PPK,Terbuka
+9,"Klarifikasi jumlah item per paket (mesin cuci galon 85, tangki 450, lemari 60, chemical 300) terhadap BA-038",T-ECO-018/024/031,Penyedia & PPK,Terbuka
 10,Tutup peti media yang terbuka dan pindahkan peti dari genangan air,T-ECO-023,Penyedia,Terbuka
 11,Minta penjelasan konfigurasi VFD dan motor HPP 380 V pada unit Nature,T-ECO-027,Penyedia,Terbuka
+12,"Tunjukkan segel, tanggal kedaluwarsa dan MSDS AQUATROL-502 & NaOH; pisahkan blok CLN/RO dan batasi tumpukan sesuai label",T-ECO-033/034/035,Penyedia,Terbuka

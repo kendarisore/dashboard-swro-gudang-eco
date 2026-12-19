@@ -325,7 +325,8 @@ dash.calc('ringkasan', {
       lemari_nc: n(it(11).nc),
       mesin_cuci: n(it(12).terverifikasi),
       peti,
-      terlabel: n(it(8).terverifikasi) + n(it(11).terverifikasi) + n(it(12).terverifikasi) + peti
+      chemical: n(it(9).terverifikasi) + n(it(10).terverifikasi),
+      terlabel: n(it(8).terverifikasi) + n(it(9).terverifikasi) + n(it(10).terverifikasi) + n(it(11).terverifikasi) + n(it(12).terverifikasi) + peti
     }];
   }
 });
@@ -363,7 +364,7 @@ window.ECO = {
   txt(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; },
   wait(el, d, what) { el.replaceChildren(); el.textContent = d.status === 'error' ? `${what} gagal dimuat.` : '—'; },
   zone: 'tangki',
-  ZONES: [['unit','Unit SWRO','#34d399'],['tangki','Tangki','#38bdf8'],['lemari','Lemari galon','#fb7185'],['mcg','Mesin cuci galon','#fbbf24'],['peti','Peti media','#f59e0b']],
+  ZONES: [['unit','Unit SWRO','#34d399'],['tangki','Tangki','#38bdf8'],['lemari','Lemari galon','#fb7185'],['mcg','Mesin cuci galon','#fbbf24'],['peti','Peti media','#f59e0b'],['kimia','Chemical (jerigen)','#a78bfa']],
   markZone() { const h = this.zoneHits || {}; Object.keys(h).forEach((k) => h[k].classList.toggle('sel', k === this.zone)); },
   pickZone(k) {
     this.zone = k; this.markZone();
@@ -420,7 +421,7 @@ dash.draw('kpis', (el) => {
     {i:'📋', l:'Cakupan item form', f:'cakupan', v:`${r.cakupan}%`, s:`${r.item_diperiksa} dari 15 item diperiksa`, x:ring(r.cakupan / 100, '#38bdf8')},
     {i:'📷', l:'Foto bergeotag', f:'foto', v:E.fmt(r.foto), s:`▲ +${E.fmt(r.foto_hari_terakhir)} pada ${E.tgl(r.tanggal_terakhir)}`},
     {i:'⚠️', l:'Temuan terbuka', f:'temuan_terbuka', v:E.fmt(r.temuan_terbuka), s:`▲ +${r.temuan_hari_terakhir} hari terakhir · tinggi ${r.temuan_tinggi}`, c:'b'},
-    {i:'✅', l:'Barang terlabel', f:'terlabel', v:E.fmt(r.terlabel), s:`tangki ${E.fmt(r.tangki)} · lemari ${r.lemari} · mesin cuci ${r.mesin_cuci} · peti ${r.peti}`}
+    {i:'✅', l:'Barang terlabel', f:'terlabel', v:E.fmt(r.terlabel), s:`tangki ${E.fmt(r.tangki)} · lemari ${r.lemari} · mesin cuci ${r.mesin_cuci} · chemical ${r.chemical} · peti ${r.peti}`}
   ];
   cards.forEach((c) => {
     const k = E.txt('div', 'k'); k.setAttribute('data-source', 'ringkasan'); k.setAttribute('data-field', c.f); k.setAttribute('data-row', '0');
