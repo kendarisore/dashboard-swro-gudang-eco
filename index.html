@@ -226,6 +226,7 @@ window.dash = (function () {
 .eco2 .mnav button.on,.eco2 .mnav button:focus-visible{color:var(--tx);background:rgba(56,189,248,.15)}
 .eco2 .frame{padding-bottom:84px}}
 .eco2 .dl{display:grid;gap:10px}
+.eco2 .dl-g{font-size:12px;font-weight:700;color:var(--acc);text-transform:uppercase;letter-spacing:.05em;margin-top:8px}
 .eco2 .dl a{display:flex;gap:12px;align-items:center;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(9,28,48,.55);color:var(--tx)}
 .eco2 .dl a:hover,.eco2 .dl a:focus-visible{border-color:var(--acc);box-shadow:0 0 12px rgba(56,189,248,.3)}
 .eco2 .dl .i{font-size:26px}
@@ -725,8 +726,8 @@ dash.draw('unduh', (el) => {
   const d = dash.data('unduhan'), E = window.ECO; el.replaceChildren();
   if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Daftar unduhan gagal dimuat.' : '—'; return; }
   const gh = /github\.io$/.test(location.hostname) || location.hostname === 'localhost';
-  const box = E.txt('div', 'dl');
-  d.data.forEach((r) => { const a = document.createElement('a'); a.href = gh ? 'files/' + r.file : r.blob; a.setAttribute('download', r.file); a.target = '_blank'; a.rel = 'noopener';
+  const box = E.txt('div', 'dl'); let grp = '';
+  d.data.forEach((r) => { if (r.grup && r.grup !== grp) { grp = r.grup; const hh = E.txt('div', 'dl-g', grp === 'Per item' ? 'Laporan labeling per item (Word, dengan lampiran foto)' : 'Dokumen umum'); box.appendChild(hh); } const a = document.createElement('a'); a.href = gh ? 'files/' + r.file : r.blob; a.setAttribute('download', r.file); a.target = '_blank'; a.rel = 'noopener';
     const m = E.txt('div', ''); m.append(E.txt('div', 't', r.judul), E.txt('div', 'd', r.deskripsi));
     a.append(E.txt('span', 'i', r.ikon), m, E.txt('span', 'f', '⬇ ' + r.format)); box.appendChild(a); });
   el.appendChild(box);
