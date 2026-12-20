@@ -237,6 +237,14 @@ window.dash = (function () {
 .eco2 .pd-g dt{color:var(--mu)}
 .eco2 .pd-g dd{margin:0;color:#dbeafe}
 .eco2 .pd-g dd.cam{color:#fde68a}
+.eco2 .pd-ck{display:flex;flex-wrap:wrap;gap:6px;align-items:center;margin-top:8px;font-size:12px}
+.eco2 .pd-ck .lbl{color:var(--mu);margin-right:2px}
+.eco2 .pd-ck .ck{padding:3px 9px;border-radius:8px;border:1px solid var(--line);font-weight:600}
+.eco2 .pd-ck .ok{color:#34d399;border-color:rgba(52,211,153,.5);background:rgba(52,211,153,.1)}
+.eco2 .pd-ck .half{color:#fbbf24;border-color:rgba(251,191,36,.5);background:rgba(251,191,36,.08)}
+.eco2 .pd-ck .no{color:#94a3b8}
+.eco2 .pd-sum{font-size:12px;color:var(--mu);margin:0 0 10px}
+.eco2 .pd-sum b{color:#fff;font-size:15px;margin-right:4px}
 @media (max-width:520px){.eco2 .pd-g{grid-template-columns:1fr}.eco2 .pd-g dt{margin-top:4px}}
 </style>
 
@@ -715,6 +723,9 @@ window.ECO.renderPanduan = function (el) {
     tabs.appendChild(b);
   });
   el.appendChild(tabs);
+  let nA = 0, nT = 0; d.data.forEach((r) => [r.foto_fratech, r.foto_nature, r.foto_toya].forEach((v) => { nT++; if (v === 'Ada') nA++; }));
+  const sm = E.txt('div', 'pd-sum'); sm.append(E.txt('b', '', nA + ' / ' + nT), E.txt('span', '', ' foto per merek sudah lengkap · ✔ ada · ◐ sebagian (mis. baru motor, label belum) · ☐ belum difoto'));
+  el.appendChild(sm);
   const list = E.txt('div', 'pd-list');
   d.data.forEach((r, i) => {
     if (sel !== 'Semua' && r.status !== sel) return;
@@ -722,10 +733,16 @@ window.ECO.renderPanduan = function (el) {
     c.setAttribute('data-source', 'panduan'); c.setAttribute('data-row', String(i));
     const h = E.txt('div', 'pd-h'), t = E.txt('div', 'pd-t', r.kode + ' · ' + r.komponen);
     t.appendChild(E.txt('small', '', 'Item form ' + r.item_form));
-    const s = E.txt('span', 'pd-s', r.status); h.append(t, s);
+    const ic = {'Sesuai':'✅ ','Tidak sesuai':'❌ ','Perlu cek':'🔍 ','Perlu konfirmasi':'❓ ','Sebagian':'◐ '};
+    const s = E.txt('span', 'pd-s', (ic[r.status] || '') + r.status); h.append(t, s);
+    const ck = E.txt('div', 'pd-ck'), mk = {'Ada':['✔','ok'],'Sebagian':['◐','half'],'Belum':['☐','no']};
+    ck.appendChild(E.txt('span', 'lbl', '📷 Checklist foto:'));
+    [['Fratech', r.foto_fratech], ['Nature', r.foto_nature], ['Toya', r.foto_toya]].forEach(([n, v]) => { const m = mk[v] || mk.Belum; const sp = E.txt('span', 'ck ' + m[1], m[0] + ' ' + n); sp.title = n + ': foto ' + (v || 'Belum').toLowerCase(); ck.appendChild(sp); });
     const g = E.txt('dl', 'pd-g');
     [['BAST Fratech (A)', r.bast_fratech], ['BAST Nature (D)', r.bast_nature], ['BAST Toya (E)', r.bast_toya], ['Hasil sejauh ini', r.hasil], ['📷 Foto diminta', r.foto_diminta, 'cam']].forEach(([a, b, k]) => { g.append(E.txt('dt', '', a)); g.append(E.txt('dd', k || '', b)); });
-    c.append(h, g); list.appendChild(c);
+    const done = [r.foto_fratech, r.foto_nature, r.foto_toya].every((v) => v === 'Ada');
+    if (done) { const last = g.lastChild; if (last) last.textContent = '✔ Lengkap — ' + last.textContent; }
+    c.append(h, ck, g); list.appendChild(c);
   });
   el.appendChild(list);
 };
