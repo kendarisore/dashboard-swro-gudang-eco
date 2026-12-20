@@ -407,7 +407,7 @@ window.ECO = {
   txt(tag, cls, text) { const e = document.createElement(tag); if (cls) e.className = cls; if (text !== undefined) e.textContent = text; return e; },
   wait(el, d, what) { el.replaceChildren(); el.textContent = d.status === 'error' ? `${what} gagal dimuat.` : '—'; },
   zone: 'tangki',
-  ZONES: [['unit','Unit SWRO','#34d399'],['tangki','Tangki','#38bdf8'],['lemari','Lemari galon','#fb7185'],['mcg','Mesin cuci galon','#fbbf24'],['peti','Peti media','#f59e0b'],['kimia','Chemical (jerigen)','#a78bfa']],
+  ZONES: [['unit','Unit SWRO','#34d399'],['tangki','Tangki','#38bdf8'],['lemari','Lemari galon','#fb7185'],['mcg','Mesin cuci galon','#fbbf24'],['peti','Peti media','#f59e0b'],['kimia','Chemical (jerigen)','#a78bfa'],['galon','Galon & tutup','#e879f9']],
   markZone() { const h = this.zoneHits || {}; Object.keys(h).forEach((k) => h[k].classList.toggle('sel', k === this.zone)); },
   pickZone(k) {
     this.zone = k; this.markZone();

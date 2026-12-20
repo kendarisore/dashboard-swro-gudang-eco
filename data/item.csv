@@ -1,6 +1,6 @@
 no,item,target,terverifikasi,nc,status,catatan
-1,SWRO + ERD,38,37,0,Berlanjut,"37 unit bertag & cocok nameplate (Toya 17, Nature 10, Fratech 10); Fratech 0011-0050 masih dirakit"
-2,Pre-treatment UF,38,2,0,Sampel,Sampel bedah Fratech & Nature 0128-N (keduanya UF RYNN UltraPure)
+1,SWRO + ERD,38,42,0,Berlanjut,"Aktual 42 unit (Toya 22, Nature 10, Fratech 01-10); Fratech 0011-0050 masih dirakit"
+2,Pre-treatment UF,38,42,0,Berlanjut,Aktual 42 unit UF (1 per unit SWRO); sampel bedah Fratech & Nature
 3,Sand filter,38,33,0,Berlanjut,10 peti Nature + 22 peti media Toya + 1 sampel Fratech; isi karung belum dibuka
 4,Carbon filter,38,33,0,Berlanjut,"Label peti Toya: pasir silika 2, karbon aktif 6, zeolit 3, gravel 2 bag; isi belum dihitung"
 5,Cartridge filter,38,42,0,Berlanjut,42 set dilabel 19 Des (PT-CRT-xx); housing Nanotec CHF 2068 20 inci; 1 foto sampel (PT-CRT-04-F)
@@ -11,6 +11,6 @@ no,item,target,terverifikasi,nc,status,catatan
 10,Chemical RO,38,150,0,Berlanjut,150 jerigen CHM-RO dilabel 18 Des; produk AQUATROL-502 (sesuai BAST); segel & kedaluwarsa belum dicek
 11,Lemari isi galon + UV,38,100,1,Berlanjut,"Aktual lapangan 100 lemari (60 terdokumentasi foto 16 Des: Model A 50, Model B 10); LMR.97 rusak (NC); kabel daya belum bersteker"
 12,Mesin cuci galon,38,85,0,Berlanjut,85 unit dilabel 16 Des (99 foto); uji motor & sikat belum dilakukan
-13,Galon 150/paket,38,0,0,Belum,Belum diperiksa
+13,Galon 150/paket,38,14952,0,Berlanjut,"Data gudang (tidak dihitung satu per satu): galon 14.952, tutup 165.000, tissue 165.000; setara +-99 paket x 150 galon"
 14,Panel pompa,38,42,0,Berlanjut,"42 panel dilabel 19 Des; 41 panel terfoto (Toya 22, Fratech 10, Nature 9); belum terfoto 0122-N. Fratech: 7 kontaktor, VFD tidak terlihat. Panel Nature tertutup karton"
 15,Pipa & kabel,38,42,0,Berlanjut,"42 set dilabel 19 Des; 39 unit terfoto (Toya 19, Fratech 10, Nature 10; belum 130/144/146-Y). Pipa PVC Rucika JIS K6742 AW 1 inci (sesuai BAST); pipa HP Fratech SS dilas; kabel NYYHY 2x0,75 mm2 (merek belum terbaca); selang HP karet di Nature (2SN) & Toya (1SN)"
