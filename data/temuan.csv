@@ -12,7 +12,7 @@ T-ECO-010,2026-12-16,Unit Fratech masih dirakit dan belum bertag,Jadwal,Sedang,T
 T-ECO-011,2026-12-16,Unit Fratech di gudang tidak dibungkus pelindung,Mutu,Rendah,Terbuka
 T-ECO-012,2026-12-16,"K3 area perakitan: tanpa helm/sepatu, kabel melintang",K3,Sedang,Terbuka
 T-ECO-013,2026-12-17,Motor HPP 3 kW sedangkan identitas Model A 4 kW,Mutu,Sedang,Terbuka
-T-ECO-014,2026-12-17,Modul VFD tidak terlihat di panel,Mutu,Sedang,Terbuka
+T-ECO-014,2026-12-17,Modul VFD tidak terlihat di panel Fratech (9 panel difoto 19 Des),Mutu,Sedang,Terbuka
 T-ECO-015,2026-12-17,Pressure vessel bermerek RYNN (BAST: Poseidon),Mutu,Rendah,Terbuka
 T-ECO-016,2026-12-17,Housing filter 10 inci tidak tercantum di BAST,Mutu,Rendah,Terbuka
 T-ECO-017,2026-12-17,Dua manometer tanpa label,Mutu,Rendah,Terbuka
@@ -28,7 +28,7 @@ T-ECO-026,2026-12-18,Satu toren 5100 L rebah; penyimpanan semi-terbuka dekat tal
 T-ECO-027,2026-12-18,Motor HPP Nature 380 V 3 phase; kesesuaian dengan VFD perlu klarifikasi,Mutu,Sedang,Terbuka
 T-ECO-028,2026-12-18,UF & vessel Nature bermerek RYNN (BAST Model D: Hypro & Poseidon),Mutu,Rendah,Terbuka
 T-ECO-029,2026-12-18,Pompa booster EXPANDER & 3 housing 10 inci (Nature) tidak tercantum di BAST,Mutu,Rendah,Terbuka
-T-ECO-030,2026-12-18,Selang tekanan tinggi karet 2SN (BAST: hose SS316),Mutu,Rendah,Terbuka
+T-ECO-030,2026-12-18,"Selang tekanan tinggi karet: 2SN di Nature, 1SN/R1 di Toya (BAST: hose SS316)",Mutu,Rendah,Terbuka
 T-ECO-031,2026-12-18,Jumlah jerigen chemical 150 (cleaning) + 150 (RO) melebihi 38 di form,Administrasi,Sedang,Terbuka
 T-ECO-032,2026-12-18,Tag CHM-RO-40 dan CHM-CLN-08 tanpa nama inspektor,Administrasi,Rendah,Terbuka
 T-ECO-033,2026-12-18,"Segel, tanggal kedaluwarsa dan MSDS chemical belum terlihat/terdokumentasi",Mutu,Sedang,Terbuka
