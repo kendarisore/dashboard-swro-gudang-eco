@@ -1,8 +1,8 @@
 no,item,target,terverifikasi,nc,status,catatan
 1,SWRO + ERD,38,42,0,Berlanjut,"Aktual 42 unit (Toya 22, Nature 10, Fratech 01-10); Fratech 0011-0050 masih dirakit"
 2,Pre-treatment UF,38,42,0,Berlanjut,Aktual 42 unit UF (1 per unit SWRO); sampel bedah Fratech & Nature
-3,Sand filter,38,33,0,Berlanjut,10 peti Nature + 22 peti media Toya + 1 sampel Fratech; isi karung belum dibuka
-4,Carbon filter,38,33,0,Berlanjut,"Label peti Toya: pasir silika 2, karbon aktif 6, zeolit 3, gravel 2 bag; isi belum dihitung"
+3,Sand filter,38,42,0,Berlanjut,"42 tabung terpasang (1 per unit); media pasir dalam peti: Nature 10, Toya 22; media Fratech belum ditemukan; kode PT-SF disiapkan"
+4,Carbon filter,38,42,0,Berlanjut,"42 tabung terpasang (1 per unit); media karbon dalam peti: Nature 10, Toya 22 (6 bag/peti); media Fratech belum ditemukan; kode PT-CF disiapkan"
 5,Cartridge filter,38,42,0,Berlanjut,42 set dilabel 19 Des (PT-CRT-xx); housing Nanotec CHF 2068 20 inci; 1 foto sampel (PT-CRT-04-F)
 6,Spare part filter,38,32,0,Berlanjut,"10 peti sparepart Nature (16 Des) + 22 karton HYDROPRO 20 inci dilabel 19 Des (PT-SPF-11 s/d -32?, Ridwan); 25 elemen/karton, 5 & 10 mikron; jumlah elemen per unit vs BAST perlu cek"
 7,Pompa SS,38,42,0,Berlanjut,"42 set dilabel 19 Des (1 set pompa SS per unit); sampel PMP-SS-04-F: tag di CIP pump; standar Fratech 6 pompa, Nature 5"

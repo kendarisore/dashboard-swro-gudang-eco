@@ -12,7 +12,7 @@ html,body{margin:0;background:#040b15}
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script>
 window.dash = (function () {
-  const files = {merek:'merek', item:'item', temuan:'temuan', harian:'harian', ringkasan_harian:'ringkasan_harian', rekonsiliasi:'rekonsiliasi', bagian_c:'bagian_c', rekomendasi:'rekomendasi', rincian:'rincian', panduan:'panduan'};
+  const files = {merek:'merek', item:'item', temuan:'temuan', harian:'harian', ringkasan_harian:'ringkasan_harian', rekonsiliasi:'rekonsiliasi', bagian_c:'bagian_c', rekomendasi:'rekomendasi', rincian:'rincian', panduan:'panduan', unduhan:'unduhan'};
   const store = {}, calcs = {}, draws = {};
   function data(id) {
     if (calcs[id]) {
@@ -225,6 +225,13 @@ window.dash = (function () {
 .eco2 .mnav button span{font-size:18px;line-height:1}
 .eco2 .mnav button.on,.eco2 .mnav button:focus-visible{color:var(--tx);background:rgba(56,189,248,.15)}
 .eco2 .frame{padding-bottom:84px}}
+.eco2 .dl{display:grid;gap:10px}
+.eco2 .dl a{display:flex;gap:12px;align-items:center;text-decoration:none;border:1px solid var(--line);border-radius:12px;padding:12px;background:rgba(9,28,48,.55);color:var(--tx)}
+.eco2 .dl a:hover,.eco2 .dl a:focus-visible{border-color:var(--acc);box-shadow:0 0 12px rgba(56,189,248,.3)}
+.eco2 .dl .i{font-size:26px}
+.eco2 .dl .t{font-weight:600;font-size:14px}
+.eco2 .dl .d{font-size:12px;color:var(--mu);margin-top:2px;line-height:1.4}
+.eco2 .dl .f{margin-left:auto;font-size:11px;font-weight:700;padding:4px 9px;border-radius:8px;background:var(--acc);color:#0b1220;white-space:nowrap}
 .eco2 .pd-note{font-size:12px;color:var(--mu);line-height:1.5;margin:0 0 10px}
 .eco2 .pd-note b{color:#cfe6fb}
 .eco2 .pd-list{display:grid;gap:10px}
@@ -255,6 +262,7 @@ window.dash = (function () {
   <button data-page="panduan"><span>📷</span>Panduan</button>
   <button data-page="kegiatan"><span>🗓️</span>Kegiatan</button>
   <button data-page="temuan"><span>⚠️</span>Temuan</button>
+  <button data-page="unduh"><span>⬇️</span>Unduh</button>
 </nav>
 <div class="frame">
   <header class="top" id="judul">
@@ -265,7 +273,7 @@ window.dash = (function () {
     </div>
     <div class="side">
       <nav class="tabs" aria-label="Navigasi bagian">
-        <button class="on" data-page="ringkasan">Ringkasan</button><button data-page="item">Item form</button><button data-page="panduan">Panduan cek</button><button data-page="kegiatan">Kegiatan</button><button data-page="temuan">Temuan</button>
+        <button class="on" data-page="ringkasan">Ringkasan</button><button data-page="item">Item form</button><button data-page="panduan">Panduan cek</button><button data-page="kegiatan">Kegiatan</button><button data-page="temuan">Temuan</button><button data-page="unduh">⬇ Unduh</button>
       </nav>
       <div class="clk"><div class="l">Jam saat ini (WIB)</div><div class="t" data-draw="clock">—</div></div>
     </div>
@@ -298,6 +306,11 @@ window.dash = (function () {
 
   <section data-pg="ringkasan" class="chips" id="unit-merek" data-draw="chips" data-source="merek" aria-label="Unit SWRO per merek"></section>
 
+
+  <section data-pg="unduh" class="p" id="unduhan"><h3>Unduh dokumen <em>siap download</em></h3>
+    <p class="pd-note">Data per 19 Des 2026. File diperbarui setiap ada data baru. Tanda tangan tidak dibuat otomatis; kolom pengesahan diisi tanda tangan basah.</p>
+    <div data-draw="unduh" data-source="unduhan"></div>
+  </section>
 
   <section data-pg="kegiatan" class="eco-panel" id="ringkasan-kegiatan">
     <h2 class="eco-sec"><svg viewBox="0 0 24 24"><rect x="4" y="4" width="16" height="17" rx="2"/><path d="M4 10h16"/></svg>Ringkasan laporan kegiatan</h2>
@@ -432,7 +445,7 @@ window.ECO = {
   }
 };
 window.ECO.goPage = function (p, push) {
-  const pages = ['ringkasan', 'item', 'panduan', 'kegiatan', 'temuan'];
+  const pages = ['ringkasan', 'item', 'panduan', 'kegiatan', 'temuan', 'unduh'];
   if (pages.indexOf(p) < 0) p = 'ringkasan';
   document.querySelectorAll('.eco [data-pg]').forEach((s) => { s.hidden = s.getAttribute('data-pg') !== p; });
   document.querySelectorAll('.eco [data-page]').forEach((x) => x.classList.toggle('on', x.getAttribute('data-page') === p));
@@ -708,6 +721,17 @@ dash.draw('cta', (el) => {
   el.appendChild(body);
 });
 dash.draw('zona', (el) => window.ECO.renderZona(el));
+dash.draw('unduh', (el) => {
+  const d = dash.data('unduhan'), E = window.ECO; el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Daftar unduhan gagal dimuat.' : '—'; return; }
+  const gh = /github\.io$/.test(location.hostname) || location.hostname === 'localhost';
+  const box = E.txt('div', 'dl');
+  d.data.forEach((r) => { const a = document.createElement('a'); a.href = gh ? 'files/' + r.file : r.blob; a.setAttribute('download', r.file); a.target = '_blank'; a.rel = 'noopener';
+    const m = E.txt('div', ''); m.append(E.txt('div', 't', r.judul), E.txt('div', 'd', r.deskripsi));
+    a.append(E.txt('span', 'i', r.ikon), m, E.txt('span', 'f', '⬇ ' + r.format)); box.appendChild(a); });
+  el.appendChild(box);
+});
+
 window.ECO.renderPanduan = function (el) {
   const d = dash.data('panduan'), E = window.ECO;
   el.replaceChildren();
