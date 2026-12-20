@@ -216,6 +216,13 @@ window.dash = (function () {
 .eco2 .float{animation:ecoBob 3.2s ease-in-out infinite}
 .eco2 .lab{animation:ecoGlowL 3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.eco2 .flow,.eco2 .blink,.eco2 .float,.eco2 .lab{animation:none}}
+.eco2 .mnav{display:none}
+@media (max-width:900px){
+.eco2 .mnav{display:flex;position:fixed;left:8px;right:8px;bottom:8px;z-index:50;justify-content:space-around;gap:2px;padding:6px;border-radius:16px;border:1px solid var(--line);background:rgba(4,11,21,.94);backdrop-filter:blur(8px);box-shadow:0 6px 24px rgba(0,0,0,.5)}
+.eco2 .mnav button{all:unset;cursor:pointer;flex:1;display:flex;flex-direction:column;align-items:center;gap:2px;padding:6px 2px;border-radius:10px;font-size:10.5px;color:var(--mu);text-align:center}
+.eco2 .mnav button span{font-size:18px;line-height:1}
+.eco2 .mnav button.on,.eco2 .mnav button:focus-visible{color:var(--tx);background:rgba(56,189,248,.15)}
+.eco2 .frame{padding-bottom:84px}}
 .eco2 .pd-note{font-size:12px;color:var(--mu);line-height:1.5;margin:0 0 10px}
 .eco2 .pd-note b{color:#cfe6fb}
 .eco2 .pd-list{display:grid;gap:10px}
@@ -232,6 +239,13 @@ window.dash = (function () {
 </style>
 
 <div class="eco eco2">
+<nav class="mnav" aria-label="Menu">
+  <button class="on" data-go="judul"><span>🏠</span>Ringkasan</button>
+  <button data-go="progres-item"><span>📋</span>Item</button>
+  <button data-go="panduan-bast"><span>📷</span>Panduan</button>
+  <button data-go="ringkasan-kegiatan"><span>🗓️</span>Kegiatan</button>
+  <button data-go="daftar-temuan"><span>⚠️</span>Temuan</button>
+</nav>
 <div class="frame">
   <header class="top" id="judul">
     <div class="brand">
@@ -407,6 +421,7 @@ window.ECO = {
   }
 };
 document.querySelectorAll('.eco [data-go]').forEach((b) => b.addEventListener('click', () => {
+  document.querySelectorAll('.eco [data-go]').forEach((x) => x.classList.toggle('on', x.getAttribute('data-go') === b.getAttribute('data-go')));
   const t = document.getElementById(b.getAttribute('data-go'));
   if (t) t.scrollIntoView({behavior: 'smooth', block: 'start'});
 }));
