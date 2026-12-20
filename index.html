@@ -12,7 +12,7 @@ html,body{margin:0;background:#040b15}
 <script src="https://cdn.jsdelivr.net/npm/d3@7"></script>
 <script>
 window.dash = (function () {
-  const files = {merek:'merek', item:'item', temuan:'temuan', harian:'harian', ringkasan_harian:'ringkasan_harian', rekonsiliasi:'rekonsiliasi', bagian_c:'bagian_c', rekomendasi:'rekomendasi', rincian:'rincian'};
+  const files = {merek:'merek', item:'item', temuan:'temuan', harian:'harian', ringkasan_harian:'ringkasan_harian', rekonsiliasi:'rekonsiliasi', bagian_c:'bagian_c', rekomendasi:'rekomendasi', rincian:'rincian', panduan:'panduan'};
   const store = {}, calcs = {}, draws = {};
   function data(id) {
     if (calcs[id]) {
@@ -216,6 +216,19 @@ window.dash = (function () {
 .eco2 .float{animation:ecoBob 3.2s ease-in-out infinite}
 .eco2 .lab{animation:ecoGlowL 3s ease-in-out infinite}
 @media (prefers-reduced-motion:reduce){.eco2 .flow,.eco2 .blink,.eco2 .float,.eco2 .lab{animation:none}}
+.eco2 .pd-note{font-size:12px;color:var(--mu);line-height:1.5;margin:0 0 10px}
+.eco2 .pd-note b{color:#cfe6fb}
+.eco2 .pd-list{display:grid;gap:10px}
+.eco2 .pd{border:1px solid var(--line);border-left:3px solid var(--pc,#64748b);border-radius:12px;padding:10px 12px;background:rgba(9,28,48,.55)}
+.eco2 .pd-h{display:flex;justify-content:space-between;gap:8px;align-items:flex-start;flex-wrap:wrap}
+.eco2 .pd-t{font-size:14px;font-weight:600;color:#fff}
+.eco2 .pd-t small{display:block;font-size:11px;font-weight:500;color:var(--mu);margin-top:2px}
+.eco2 .pd-s{font-size:11px;font-weight:600;padding:3px 9px;border-radius:999px;color:#0b1220;background:var(--pc,#64748b);white-space:nowrap}
+.eco2 .pd-g{display:grid;grid-template-columns:110px 1fr;gap:4px 10px;font-size:12px;margin-top:8px;line-height:1.45}
+.eco2 .pd-g dt{color:var(--mu)}
+.eco2 .pd-g dd{margin:0;color:#dbeafe}
+.eco2 .pd-g dd.cam{color:#fde68a}
+@media (max-width:520px){.eco2 .pd-g{grid-template-columns:1fr}.eco2 .pd-g dt{margin-top:4px}}
 </style>
 
 <div class="eco eco2">
@@ -228,7 +241,7 @@ window.dash = (function () {
     </div>
     <div class="side">
       <nav class="tabs" aria-label="Navigasi bagian">
-        <button class="on" data-go="judul">Ringkasan</button><button data-go="progres-item">Item form</button><button data-go="ringkasan-kegiatan">Kegiatan</button><button data-go="rekonsiliasi">Rekonsiliasi</button><button data-go="daftar-temuan">Temuan</button>
+        <button class="on" data-go="judul">Ringkasan</button><button data-go="progres-item">Item form</button><button data-go="ringkasan-kegiatan">Kegiatan</button><button data-go="panduan-bast">Panduan cek</button><button data-go="rekonsiliasi">Rekonsiliasi</button><button data-go="daftar-temuan">Temuan</button>
       </nav>
       <div class="clk"><div class="l">Jam saat ini (WIB)</div><div class="t" data-draw="clock">—</div></div>
     </div>
@@ -252,6 +265,11 @@ window.dash = (function () {
   <section class="p" id="progres-item" data-embeddable><h3>Progres 15 item form verifikasi <em>terhadap 38</em></h3>
     <div class="eco-legend"><span><i style="background:#22d3ee"></i>Berlanjut</span><span><i style="background:#fbbf24"></i>Sampel / sebagian</span><span><i style="background:#334155"></i>Belum diperiksa</span><span><i style="background:#fb7185"></i>Ada NC</span></div>
     <div class="bars" data-draw="items2" data-source="item"></div>
+  </section>
+
+  <section class="p" id="panduan-bast" data-embeddable><h3>Panduan cek lapangan vs BAST <em>foto apa yang dicari</em></h3>
+    <p class="pd-note">Acuan: Lampiran Spesifikasi Teknis Paket III (BAST). Pemetaan model <b>INDIKASI</b>: Fratech = Model A (10 unit), Nature = Model D (10 unit), Toya = Model E (18 unit) &mdash; perlu konfirmasi penyedia. Baris kuning &ldquo;Foto diminta&rdquo; = yang harus dicari dan difoto tim di lapangan.</p>
+    <div data-draw="panduan" data-source="panduan"></div>
   </section>
 
   <section class="chips" id="unit-merek" data-draw="chips" data-source="merek" aria-label="Unit SWRO per merek"></section>
@@ -658,6 +676,37 @@ dash.draw('cta', (el) => {
   el.appendChild(body);
 });
 dash.draw('zona', (el) => window.ECO.renderZona(el));
+window.ECO.renderPanduan = function (el) {
+  const d = dash.data('panduan'), E = window.ECO;
+  el.replaceChildren();
+  if (d.status !== 'ok') { el.textContent = d.status === 'error' ? 'Panduan gagal dimuat.' : '—'; return; }
+  const col = {'Sesuai':'#34d399','Sebagian':'#fbbf24','Perlu cek':'#38bdf8','Perlu konfirmasi':'#a78bfa','Tidak sesuai':'#fb7185'};
+  const sel = E.pdFilter || 'Semua';
+  const tabs = E.txt('div', 'zt');
+  ['Semua','Tidak sesuai','Perlu cek','Perlu konfirmasi','Sebagian','Sesuai'].forEach((k) => {
+    const n = k === 'Semua' ? d.data.length : d.data.filter((r) => r.status === k).length;
+    const b = E.txt('button', k === sel ? 'on' : '', k + ' (' + n + ')');
+    b.style.setProperty('--zc', col[k] || '#38bdf8');
+    b.addEventListener('click', () => { E.pdFilter = k; E.renderPanduan(el); });
+    tabs.appendChild(b);
+  });
+  el.appendChild(tabs);
+  const list = E.txt('div', 'pd-list');
+  d.data.forEach((r, i) => {
+    if (sel !== 'Semua' && r.status !== sel) return;
+    const c = E.txt('article', 'pd'); c.style.setProperty('--pc', col[r.status] || '#64748b');
+    c.setAttribute('data-source', 'panduan'); c.setAttribute('data-row', String(i));
+    const h = E.txt('div', 'pd-h'), t = E.txt('div', 'pd-t', r.kode + ' · ' + r.komponen);
+    t.appendChild(E.txt('small', '', 'Item form ' + r.item_form));
+    const s = E.txt('span', 'pd-s', r.status); h.append(t, s);
+    const g = E.txt('dl', 'pd-g');
+    [['BAST Fratech (A)', r.bast_fratech], ['BAST Nature (D)', r.bast_nature], ['BAST Toya (E)', r.bast_toya], ['Hasil sejauh ini', r.hasil], ['📷 Foto diminta', r.foto_diminta, 'cam']].forEach(([a, b, k]) => { g.append(E.txt('dt', '', a)); g.append(E.txt('dd', k || '', b)); });
+    c.append(h, g); list.appendChild(c);
+  });
+  el.appendChild(list);
+};
+dash.draw('panduan', (el) => window.ECO.renderPanduan(el));
+
 dash.draw('kum', (el) => {
   const d = dash.data('kumulatif');
   if (d.status !== 'ok' || !d.data || !d.data[0]) { el.textContent = '—'; return; }
